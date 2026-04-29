@@ -16,6 +16,7 @@
         <id column="userId" property="userId"/>
         <result column="username" property="username"/>
         <result column="nickname" property="nickname"/>
+        <result column="avatar" property="avatar"/>
         <collection property="roleIds" ofType="Integer">
             <id column="roleId" property="roleId"/>
         </collection>
@@ -30,6 +31,7 @@
         SELECT u.id              userId,
                u.username,
                u.nickname,
+               u.avatar,
                ur.role_id        roleId,
                p.menu_code       menuCode,
                p.permission_code permissionCode
@@ -50,4 +52,17 @@
         select distinct(permission_code)
         from sys_permission;
     </select>
+
+    <update id="updateUserInfo">
+        UPDATE sys_user
+        SET
+        nickname = #{nickname}
+        <if test="avatar != null and avatar != ''">
+            , avatar = #{avatar}
+        </if>
+        <if test="password != null and password != ''">
+            , password = #{password}
+        </if>
+        WHERE id = #{userId}
+    </update>
 </mapper>

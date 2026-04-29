@@ -46,4 +46,23 @@ public class ArticleService {
         articleDao.updateArticle(jsonObject);
         return CommonUtil.successJson();
     }
+
+    /**
+     * 删除文章
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public JSONObject deleteArticle(JSONObject jsonObject) {
+        articleDao.deleteArticle(jsonObject);
+        return CommonUtil.successJson();
+    }
+
+    /**
+     * 批量删除文章
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public JSONObject batchDeleteArticle(JSONObject jsonObject) {
+        java.util.List<Integer> ids = jsonObject.getJSONArray("ids").toJavaList(Integer.class);
+        articleDao.batchDeleteArticle(ids);
+        return CommonUtil.successJson();
+    }
 }

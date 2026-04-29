@@ -1,6 +1,7 @@
 package com.heeexy.example.dao;
 
 import com.alibaba.fastjson.JSONObject;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -29,4 +30,14 @@ public interface ArticleDao {
      * 更新文章
      */
     int updateArticle(JSONObject jsonObject);
+
+    /**
+     * 删除文章（逻辑删除）
+     */
+    int deleteArticle(JSONObject jsonObject);
+
+    /**
+     * 批量删除文章（逻辑删除）
+     */
+    int batchDeleteArticle(@Param("ids") List<Integer> ids);
 }

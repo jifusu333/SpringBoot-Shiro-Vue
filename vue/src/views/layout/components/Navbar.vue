@@ -4,17 +4,18 @@
     <breadcrumb></breadcrumb>
     <el-dropdown class="avatar-container" trigger="click">
       <div class="avatar-wrapper">
-        <img class="user-avatar" :src="img_avatar">
+        <img class="user-avatar" :src="userAvatar">
+        <span class="user-nickname">{{ nickname }}</span>
         <i class="el-icon-caret-bottom"></i>
       </div>
       <el-dropdown-menu class="user-dropdown" slot="dropdown">
-        <router-link class="inlineBlock" to="/">
+        <router-link class="inlineBlock" to="/profile">
           <el-dropdown-item>
-            Home
+            个人中心
           </el-dropdown-item>
         </router-link>
         <el-dropdown-item divided>
-          <span @click="logout" style="display:block;">LogOut</span>
+          <span @click="logout" style="display:block;">退出登录</span>
         </el-dropdown-item>
       </el-dropdown-menu>
     </el-dropdown>
@@ -28,11 +29,7 @@ import Hamburger from '@/components/Hamburger'
 import img_avatar from '@/assets/avatar.jpg'
 
 export default {
-  data(){
-    return {
-      img_avatar
-    }
-  },
+  name: 'Navbar',
   components: {
     Breadcrumb,
     Hamburger
@@ -40,7 +37,12 @@ export default {
   computed: {
     ...mapGetters([
       'sidebar',
-    ])
+      'nickname',
+      'avatar'
+    ]),
+    userAvatar() {
+      return this.avatar || img_avatar
+    }
   },
   methods: {
     toggleSideBar() {
@@ -48,7 +50,7 @@ export default {
     },
     logout() {
       this.$store.dispatch('LogOut').then(() => {
-        location.reload() // 为了重新实例化vue-router对象 避免bug
+        location.reload()
       })
     }
   }
@@ -81,16 +83,22 @@ export default {
       cursor: pointer;
       margin-top: 5px;
       position: relative;
+      display: flex;
+      align-items: center;
       .user-avatar {
         width: 40px;
         height: 40px;
-        border-radius: 10px;
+        border-radius: 50%;
+      }
+      .user-nickname {
+        margin-left: 10px;
+        color: #606266;
+        font-size: 14px;
       }
       .el-icon-caret-bottom {
-        position: absolute;
-        right: -20px;
-        top: 25px;
+        margin-left: 8px;
         font-size: 12px;
+        color: #606266;
       }
     }
   }

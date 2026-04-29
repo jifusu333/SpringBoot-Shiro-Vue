@@ -3,12 +3,17 @@ package com.heeexy.example.service;
 import com.alibaba.fastjson.JSONObject;
 import com.heeexy.example.config.exception.CommonJsonException;
 import com.heeexy.example.dao.LoginDao;
+import com.heeexy.example.dao.UserDao;
 import com.heeexy.example.dto.session.SessionUserInfo;
 import com.heeexy.example.util.CommonUtil;
 import com.heeexy.example.util.constants.ErrorEnum;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * @author: heeexy
@@ -21,6 +26,8 @@ public class LoginService {
 
     @Autowired
     private LoginDao loginDao;
+    @Autowired
+    private UserDao userDao;
     @Autowired
     private TokenService tokenService;
 
@@ -44,7 +51,6 @@ public class LoginService {
      * 查询当前登录用户的权限等信息
      */
     public JSONObject getInfo() {
-        //从session获取用户信息
         SessionUserInfo userInfo = tokenService.getUserInfo();
         log.info(userInfo.toString());
         return CommonUtil.successJson(userInfo);
@@ -55,6 +61,45 @@ public class LoginService {
      */
     public JSONObject logout() {
         tokenService.invalidateToken();
+        return CommonUtil.successJson();
+    }
+
+    /**
+     * 注册用户
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public JSONObject register(JSONObject jsonObject) {
+        int exist = userDao.queryExistUsername(jsonObject);
+        if (exist > 0) {
+            throw new CommonJsonException(ErrorEnum.E_10009);
+        }
+        String roleType = jsonObject.getString("roleType");
+        int roleId;
+        if ("admin".equals(roleType)) {
+            String inviteCode = jsonObject.getString("inviteCode");
+            if (inviteCode == null || !"123456".equals(inviteCode)) {
+                throw new CommonJsonException(ErrorEnum.E_10006);
+            }
+            roleId = 1;
+        } else {
+            roleId = 5;
+        }
+        List<Integer> roleIds = new ArrayList<>();
+        roleIds.add(roleId);
+        jsonObject.put("roleIds", roleIds);
+        userDao.addUser(jsonObject);
+        userDao.batchAddUserRole(jsonObject);
+        return CommonUtil.successJson();
+    }
+
+    /**
+     * 更新个人信息
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public JSONObject updateInfo(JSONObject jsonObject) {
+        SessionUserInfo userInfo = tokenService.getUserInfo();
+        jsonObject.put("userId", userInfo.getUserId());
+        loginDao.updateUserInfo(jsonObject);
         return CommonUtil.successJson();
     }
 }

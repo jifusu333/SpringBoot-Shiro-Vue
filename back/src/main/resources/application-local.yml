@@ -3,6 +3,6 @@ spring:
   datasource:
       url: jdbc:mysql://localhost:3306/example?useUnicode=true&characterEncoding=UTF-8&allowMultiQueries=true&serverTimezone=Asia/Shanghai
       username: root
-      password:
+      password: "@200411162014ljn"
 logging:
   config: classpath:logback-local.xml

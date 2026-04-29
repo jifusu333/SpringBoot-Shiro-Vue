@@ -49,4 +49,24 @@ public class ArticleController {
         CommonUtil.hasAllRequired(requestJson, "id,content");
         return articleService.updateArticle(requestJson);
     }
+
+    /**
+     * 删除文章
+     */
+    @RequiresPermissions("article:delete")
+    @PostMapping("/deleteArticle")
+    public JSONObject deleteArticle(@RequestBody JSONObject requestJson) {
+        CommonUtil.hasAllRequired(requestJson, "id");
+        return articleService.deleteArticle(requestJson);
+    }
+
+    /**
+     * 批量删除文章
+     */
+    @RequiresPermissions("article:delete")
+    @PostMapping("/batchDeleteArticle")
+    public JSONObject batchDeleteArticle(@RequestBody JSONObject requestJson) {
+        CommonUtil.hasAllRequired(requestJson, "ids");
+        return articleService.batchDeleteArticle(requestJson);
+    }
 }

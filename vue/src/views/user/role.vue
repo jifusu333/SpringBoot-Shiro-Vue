@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <div class="filter-container">
+    <div class="filter-container" v-if="hasPerm('role:add')">
       <el-form>
         <el-form-item>
           <el-button type="success" icon="plus" v-permission="'role:add'" @click="showCreate">添加角色
@@ -36,7 +36,7 @@
           </div>
         </template>
       </el-table-column>
-      <el-table-column align="center" label="管理" width="220">
+      <el-table-column align="center" label="管理" width="220" v-if="hasPerm('role:add') || hasPerm('role:update') || hasPerm('role:delete')">
         <template slot-scope="scope">
           <div v-if="scope.row.roleName!=='管理员'">
             <el-button type="primary" icon="edit" @click="showUpdate(scope.$index)" v-permission="'role:update'">修改

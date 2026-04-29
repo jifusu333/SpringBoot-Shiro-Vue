@@ -45,4 +45,21 @@ public class LoginController {
     public JSONObject logout() {
         return loginService.logout();
     }
+
+    /**
+     * 注册
+     */
+    @PostMapping("/register")
+    public JSONObject register(@RequestBody JSONObject requestJson) {
+        CommonUtil.hasAllRequired(requestJson, "username,password,nickname,roleType");
+        return loginService.register(requestJson);
+    }
+
+    /**
+     * 更新个人信息
+     */
+    @PostMapping("/updateInfo")
+    public JSONObject updateInfo(@RequestBody JSONObject requestJson) {
+        return loginService.updateInfo(requestJson);
+    }
 }

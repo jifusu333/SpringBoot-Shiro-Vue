@@ -15,9 +15,14 @@ export const constantRouterMap = [
     redirect: '/dashboard',
     name: '首页',
     hidden: true,
-    children: [{
-      path: 'dashboard', component: _import('dashboard/index')
-    }]
+    children: [
+      {
+        path: 'dashboard', component: _import('dashboard/index')
+      },
+      {
+        path: 'profile', name: '个人中心', component: _import('profile/index'), meta: {title: '个人中心', icon: 'user'}, hidden: true
+      }
+    ]
   }
 ]
 export default new Router({
