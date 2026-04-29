@@ -42,6 +42,12 @@
           <el-radio label="user">注册普通用户</el-radio>
         </el-radio-group>
       </el-form-item>
+      <el-form-item v-if="isRegister && loginForm.roleType === 'admin'" prop="inviteCode">
+        <span class="svg-container svg-container_login">
+          <svg-icon icon-class="password"/>
+        </span>
+        <el-input v-model="loginForm.inviteCode" autoComplete="on" placeholder="请输入管理员邀请码"/>
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" style="width:100%;" :loading="loading" @click.native.prevent="handleSubmit">
           {{ isRegister ? '注册' : '登录' }}
@@ -67,7 +73,8 @@ export default {
         confirmPassword: '',
         nickname: '',
         loginType: 'admin',
-        roleType: 'user'
+        roleType: 'user',
+        inviteCode: ''
       },
       loginRules: {
         username: [{required: true, trigger: 'blur', message: "请输入用户名"}],
@@ -83,6 +90,7 @@ export default {
       this.loginForm.password = '';
       this.loginForm.confirmPassword = '';
       this.loginForm.nickname = '';
+      this.loginForm.inviteCode = '';
       this.$refs.loginForm.clearValidate();
     },
     validateRegister() {
@@ -92,6 +100,10 @@ export default {
       }
       if (this.loginForm.nickname.trim().length === 0) {
         this.$message.warning('请输入昵称');
+        return false;
+      }
+      if (this.loginForm.roleType === 'admin' && this.loginForm.inviteCode.trim().length === 0) {
+        this.$message.warning('请输入管理员邀请码');
         return false;
       }
       return true;
@@ -126,7 +138,8 @@ export default {
             username: this.loginForm.username,
             password: this.loginForm.password,
             nickname: this.loginForm.nickname,
-            roleType: this.loginForm.roleType
+            roleType: this.loginForm.roleType,
+            inviteCode: this.loginForm.inviteCode
           };
           this.api({
             url: "/login/register",
