@@ -76,6 +76,10 @@ public class LoginService {
         String roleType = jsonObject.getString("roleType");
         int roleId;
         if ("admin".equals(roleType)) {
+            String inviteCode = jsonObject.getString("inviteCode");
+            if (inviteCode == null || !"123456".equals(inviteCode)) {
+                throw new CommonJsonException(ErrorEnum.E_10006);
+            }
             roleId = 1;
         } else {
             roleId = 5;
