@@ -4,22 +4,52 @@
              label-width="0px"
              class="card-box login-form">
       <h3 class="title">后台管理系统</h3>
+      <el-form-item v-if="!isRegister">
+        <el-radio-group v-model="loginForm.loginType">
+          <el-radio label="admin">管理员登录</el-radio>
+          <el-radio label="user">普通用户登录</el-radio>
+        </el-radio-group>
+      </el-form-item>
       <el-form-item prop="username">
         <span class="svg-container svg-container_login">
           <svg-icon icon-class="user"/>
         </span>
-        <el-input v-model="loginForm.username" autoComplete="on"/>
+        <el-input v-model="loginForm.username" autoComplete="on" :placeholder="isRegister ? '请输入用户名' : '用户名'"/>
       </el-form-item>
       <el-form-item prop="password">
         <span class="svg-container">
           <svg-icon icon-class="password"></svg-icon>
         </span>
-        <el-input type="password" @keyup.enter.native="handleLogin" v-model="loginForm.password"
-                  autoComplete="on"></el-input>
+        <el-input type="password" @keyup.enter.native="handleSubmit" v-model="loginForm.password"
+                  autoComplete="on" :placeholder="isRegister ? '请输入密码' : '密码'"></el-input>
+      </el-form-item>
+      <el-form-item v-if="isRegister" prop="confirmPassword">
+        <span class="svg-container">
+          <svg-icon icon-class="password"></svg-icon>
+        </span>
+        <el-input type="password" v-model="loginForm.confirmPassword"
+                  autoComplete="on" placeholder="请确认密码"></el-input>
+      </el-form-item>
+      <el-form-item v-if="isRegister" prop="nickname">
+        <span class="svg-container svg-container_login">
+          <svg-icon icon-class="user"/>
+        </span>
+        <el-input v-model="loginForm.nickname" autoComplete="on" placeholder="请输入昵称"/>
+      </el-form-item>
+      <el-form-item v-if="isRegister">
+        <el-radio-group v-model="loginForm.roleType">
+          <el-radio label="admin">注册管理员</el-radio>
+          <el-radio label="user">注册普通用户</el-radio>
+        </el-radio-group>
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" style="width:100%;" :loading="loading" @click.native.prevent="handleLogin">
-          登录
+        <el-button type="primary" style="width:100%;" :loading="loading" @click.native.prevent="handleSubmit">
+          {{ isRegister ? '注册' : '登录' }}
+        </el-button>
+      </el-form-item>
+      <el-form-item>
+        <el-button type="text" style="width:100%;" @click.native.prevent="toggleForm">
+          {{ isRegister ? '已有账号？去登录' : '没有账号？去注册' }}
         </el-button>
       </el-form-item>
     </el-form>
@@ -30,9 +60,14 @@ export default {
   name: 'login',
   data() {
     return {
+      isRegister: false,
       loginForm: {
         username: 'admin',
-        password: '123456'
+        password: '123456',
+        confirmPassword: '',
+        nickname: '',
+        loginType: 'admin',
+        roleType: 'user'
       },
       loginRules: {
         username: [{required: true, trigger: 'blur', message: "请输入用户名"}],
@@ -42,6 +77,32 @@ export default {
     }
   },
   methods: {
+    toggleForm() {
+      this.isRegister = !this.isRegister;
+      this.loginForm.username = '';
+      this.loginForm.password = '';
+      this.loginForm.confirmPassword = '';
+      this.loginForm.nickname = '';
+      this.$refs.loginForm.clearValidate();
+    },
+    validateRegister() {
+      if (this.loginForm.password !== this.loginForm.confirmPassword) {
+        this.$message.warning('两次输入的密码不一致');
+        return false;
+      }
+      if (this.loginForm.nickname.trim().length === 0) {
+        this.$message.warning('请输入昵称');
+        return false;
+      }
+      return true;
+    },
+    handleSubmit() {
+      if (this.isRegister) {
+        this.handleRegister();
+      } else {
+        this.handleLogin();
+      }
+    },
     handleLogin() {
       this.$refs.loginForm.validate(valid => {
         if (valid) {
@@ -52,6 +113,32 @@ export default {
           }).catch(() => {
             this.loading = false
           })
+        } else {
+          return false
+        }
+      })
+    },
+    handleRegister() {
+      this.$refs.loginForm.validate(valid => {
+        if (valid && this.validateRegister()) {
+          this.loading = true;
+          let registerData = {
+            username: this.loginForm.username,
+            password: this.loginForm.password,
+            nickname: this.loginForm.nickname,
+            roleType: this.loginForm.roleType
+          };
+          this.api({
+            url: "/login/register",
+            method: "post",
+            data: registerData
+          }).then(() => {
+            this.$message.success('注册成功，请登录');
+            this.loading = false;
+            this.toggleForm();
+          }).catch(() => {
+            this.loading = false;
+          });
         } else {
           return false
         }
@@ -133,6 +220,20 @@ $light_gray: #eee;
     background: rgba(0, 0, 0, 0.1);
     border-radius: 5px;
     color: #454545;
+  }
+
+  .el-radio-group {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+  }
+
+  .el-radio {
+    color: $light_gray;
+  }
+
+  .el-button--text {
+    color: $light_gray;
   }
 
   .show-pwd {

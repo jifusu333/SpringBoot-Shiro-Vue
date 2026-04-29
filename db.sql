@@ -92,6 +92,7 @@ INSERT INTO `sys_role` VALUES (1, '管理员', '2017-11-22 16:24:34', '2017-11-2
 INSERT INTO `sys_role` VALUES (2, '作家🌝', '2017-11-22 16:24:34', '2021-05-08 16:11:27', '1');
 INSERT INTO `sys_role` VALUES (3, '程序员', '2017-11-22 16:28:47', '2017-11-22 16:28:47', '1');
 INSERT INTO `sys_role` VALUES (4, '只有文章', '2021-05-08 23:21:42', '2021-05-08 23:26:03', '1');
+INSERT INTO `sys_role` VALUES (5, '普通用户', '2021-05-08 23:21:42', '2021-05-08 23:26:03', '1');
 COMMIT;
 
 -- ----------------------------
@@ -132,6 +133,7 @@ INSERT INTO `sys_role_permission` VALUES (19, 3, 603, '2017-11-22 16:35:01', '20
 INSERT INTO `sys_role_permission` VALUES (20, 4, 101, '2021-05-08 23:21:42', '2021-05-08 23:21:42', '1');
 INSERT INTO `sys_role_permission` VALUES (21, 4, 102, '2021-05-08 23:21:42', '2021-05-08 23:21:42', '1');
 INSERT INTO `sys_role_permission` VALUES (22, 4, 103, '2021-05-08 23:21:42', '2021-05-08 23:21:42', '1');
+INSERT INTO `sys_role_permission` VALUES (23, 5, 601, '2021-05-08 23:21:42', '2021-05-08 23:21:42', '1');
 COMMIT;
 
 -- ----------------------------
@@ -143,6 +145,7 @@ CREATE TABLE `sys_user` (
   `username` varchar(255) DEFAULT NULL COMMENT '用户名',
   `password` varchar(255) DEFAULT NULL COMMENT '密码',
   `nickname` varchar(255) DEFAULT NULL COMMENT '昵称',
+  `avatar` text COMMENT '头像',
   `create_time` timestamp NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `update_time` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '修改时间',
   `delete_status` varchar(1) DEFAULT '1' COMMENT '是否有效  1有效  2无效',
