@@ -65,8 +65,8 @@
 
     <insert id="addUser" useGeneratedKeys="true" keyProperty="userId">
         INSERT INTO sys_user
-            (username, password, nickname)
-        VALUES (#{username}, #{password}, #{nickname})
+            (username, password, nickname, avatar)
+        VALUES (#{username}, #{password}, #{nickname}, #{avatar})
     </insert>
 
     <update id="updateUser">
@@ -75,6 +75,9 @@
         nickname = #{nickname}
         <if test="password !='' and password !=null">
             , password = #{password}
+        </if>
+        <if test="avatar != null and avatar != ''">
+            , avatar = #{avatar}
         </if>
         , delete_status = #{deleteStatus}
         WHERE id = #{userId} and id != 10001

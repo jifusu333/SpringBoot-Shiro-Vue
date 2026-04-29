@@ -22,4 +22,9 @@ public interface LoginDao {
     Set<String> getAllMenu();
 
     Set<String> getAllPermissionCode();
+
+    /**
+     * 更新用户个人信息
+     */
+    int updateUserInfo(JSONObject jsonObject);
 }

@@ -7,6 +7,7 @@ const user = {
   state: {
     nickname: "",
     userId: "",
+    avatar: "",
     roleIds: [],
     menus: [],
     permissions: [],
@@ -15,6 +16,7 @@ const user = {
     SET_USER: (state, userInfo) => {
       state.nickname = userInfo.nickname;
       state.userId = userInfo.userId;
+      state.avatar = userInfo.avatar || "";
       state.roleIds = userInfo.roleIds;
       state.menus = userInfo.menuList;
       state.permissions = userInfo.permissionList;
@@ -22,6 +24,7 @@ const user = {
     RESET_USER: (state) => {
       state.nickname = "";
       state.userId = "";
+      state.avatar = "";
       state.roleIds = [];
       state.menus = [];
       state.permissions = [];

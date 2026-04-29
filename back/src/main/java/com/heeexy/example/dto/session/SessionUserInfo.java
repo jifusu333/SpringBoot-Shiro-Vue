@@ -13,6 +13,7 @@ public class SessionUserInfo {
     private int userId;
     private String username;
     private String nickname;
+    private String avatar;
     private List<Integer> roleIds;
     private Set<String> menuList;
     private Set<String> permissionList;
