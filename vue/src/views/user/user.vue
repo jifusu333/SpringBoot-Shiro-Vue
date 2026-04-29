@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <div class="filter-container">
+    <div class="filter-container" v-if="hasPerm('user:add')">
       <el-form>
         <el-form-item>
           <el-button type="primary" icon="plus" v-permission="'user:add'" @click="showCreate">添加
@@ -27,7 +27,7 @@
       </el-table-column>
       <el-table-column align="center" label="创建时间" prop="createTime" width="170"></el-table-column>
       <el-table-column align="center" label="最近修改时间" prop="updateTime" width="170"></el-table-column>
-      <el-table-column align="center" label="管理" width="220" >
+      <el-table-column align="center" label="管理" width="220" v-if="hasPerm('user:add') || hasPerm('user:update')">
         <template slot-scope="scope">
           <el-button type="primary" icon="edit" @click="showUpdate(scope.$index)" v-permission="'user:update'">修改</el-button>
           <el-button type="danger" icon="delete" v-if="scope.row.userId!==userId "
