@@ -28,6 +28,39 @@
         <el-form-item label="确认新密码">
           <el-input type="password" v-model="userForm.confirmPassword" placeholder="不填则不修改密码"></el-input>
         </el-form-item>
+        <el-divider content-position="left">显示设置</el-divider>
+        <el-form-item label="主题">
+          <el-radio-group v-model="userForm.theme" @change="handleThemeChange">
+            <el-radio label="light">
+              <span class="theme-preview">
+                <span class="theme-dot light"></span>
+                浅色主题
+              </span>
+            </el-radio>
+            <el-radio label="dark">
+              <span class="theme-preview">
+                <span class="theme-dot dark"></span>
+                深色主题
+              </span>
+            </el-radio>
+          </el-radio-group>
+        </el-form-item>
+        <el-form-item label="语言">
+          <el-radio-group v-model="userForm.language" @change="handleLanguageChange">
+            <el-radio label="zh">
+              <span class="lang-option">
+                <span class="lang-icon">🇨🇳</span>
+                中文
+              </span>
+            </el-radio>
+            <el-radio label="en">
+              <span class="lang-option">
+                <span class="lang-icon">🇺🇸</span>
+                English
+              </span>
+            </el-radio>
+          </el-radio-group>
+        </el-form-item>
         <el-form-item>
           <el-button type="primary" @click="submitForm" :loading="loading">保存修改</el-button>
           <el-button @click="resetForm">重置</el-button>
@@ -60,7 +93,9 @@ export default {
         nickname: '',
         password: '',
         confirmPassword: '',
-        avatar: ''
+        avatar: '',
+        theme: 'light',
+        language: 'zh'
       },
       rules: {
         nickname: [
@@ -77,13 +112,17 @@ export default {
     ...mapGetters([
       'nickname',
       'userId',
-      'avatar'
+      'avatar',
+      'theme',
+      'language'
     ])
   },
   created() {
     this.userForm.username = this.$store.state.user.username || ''
     this.userForm.nickname = this.nickname
     this.userForm.avatar = this.avatar || ''
+    this.userForm.theme = this.theme || 'light'
+    this.userForm.language = this.language || 'zh'
   },
   methods: {
     handleAvatarChange(file) {
@@ -111,12 +150,38 @@ export default {
         reader.readAsDataURL(file)
       })
     },
+    handleThemeChange(val) {
+      this.userForm.theme = val
+      this.applyTheme(val)
+      this.$message.success(this.userForm.language === 'zh' ? '主题已切换' : 'Theme changed')
+    },
+    handleLanguageChange(val) {
+      this.userForm.language = val
+      this.applyLanguage(val)
+      this.$message.success(val === 'zh' ? '语言已切换' : 'Language changed')
+    },
+    applyTheme(theme) {
+      this.$store.commit('SET_THEME', theme)
+      localStorage.setItem('theme', theme)
+      const body = document.body
+      if (theme === 'dark') {
+        body.classList.add('dark-theme')
+      } else {
+        body.classList.remove('dark-theme')
+      }
+    },
+    applyLanguage(language) {
+      this.$store.commit('SET_LANGUAGE', language)
+      localStorage.setItem('language', language)
+    },
     submitForm() {
       this.$refs.userForm.validate((valid) => {
         if (valid) {
           this.loading = true
           const updateData = {
-            nickname: this.userForm.nickname
+            nickname: this.userForm.nickname,
+            theme: this.userForm.theme,
+            language: this.userForm.language
           }
           if (this.userForm.avatar) {
             updateData.avatar = this.userForm.avatar
@@ -133,7 +198,9 @@ export default {
             this.$store.commit('SET_USER', {
               ...this.$store.state.user,
               nickname: this.userForm.nickname,
-              avatar: this.userForm.avatar
+              avatar: this.userForm.avatar,
+              theme: this.userForm.theme,
+              language: this.userForm.language
             })
             this.loading = false
           }).catch(() => {
@@ -149,6 +216,8 @@ export default {
       this.userForm.avatar = this.avatar || ''
       this.userForm.password = ''
       this.userForm.confirmPassword = ''
+      this.userForm.theme = this.theme || 'light'
+      this.userForm.language = this.language || 'zh'
       this.$refs.userForm.resetFields()
     }
   }
@@ -157,7 +226,7 @@ export default {
 
 <style scoped>
 .box-card {
-  width: 500px;
+  width: 550px;
   margin: 0 auto;
 }
 
@@ -191,5 +260,36 @@ export default {
   height: 100px;
   line-height: 100px;
   text-align: center;
+}
+
+.theme-preview {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.theme-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid #dcdfe6;
+}
+
+.theme-dot.light {
+  background: linear-gradient(135deg, #ffffff 0%, #f5f7fa 100%);
+}
+
+.theme-dot.dark {
+  background: linear-gradient(135deg, #303133 0%, #1e1e1e 100%);
+}
+
+.lang-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lang-icon {
+  font-size: 18px;
 }
 </style>

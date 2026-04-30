@@ -11,14 +11,24 @@ import java.util.List;
 public interface MailDao {
 
     /**
-     * 统计邮件总数
+     * 统计收件箱邮件总数
      */
     int countMails(JSONObject jsonObject);
 
     /**
-     * 邮件列表
+     * 收件箱邮件列表
      */
     List<JSONObject> listMails(JSONObject jsonObject);
+
+    /**
+     * 统计发件箱邮件总数
+     */
+    int countSentMails(JSONObject jsonObject);
+
+    /**
+     * 发件箱邮件列表
+     */
+    List<JSONObject> listSentMails(JSONObject jsonObject);
 
     /**
      * 新增邮件
@@ -49,4 +59,14 @@ public interface MailDao {
      * 删除邮件（逻辑删除）
      */
     int deleteMail(@Param("id") int id);
+
+    /**
+     * 查询用户列表（用于选择收件人）
+     */
+    List<JSONObject> listUsersForSelect(@Param("excludeUserId") int excludeUserId);
+
+    /**
+     * 根据用户名查询用户
+     */
+    JSONObject getUserByUsername(@Param("username") String username);
 }

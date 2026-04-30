@@ -14,10 +14,13 @@ export const constantRouterMap = [
     component: Layout,
     redirect: '/dashboard',
     name: '首页',
-    hidden: true,
+    meta: {title: '核心数据', icon: 'table'},
     children: [
       {
-        path: 'dashboard', component: _import('dashboard/index')
+        path: 'dashboard',
+        name: '核心数据',
+        component: _import('dashboard/index'),
+        meta: {title: '核心数据', icon: 'table'}
       },
       {
         path: 'profile', name: '个人中心', component: _import('profile/index'), meta: {title: '个人中心', icon: 'user'}, hidden: true
@@ -36,6 +39,12 @@ export const constantRouterMap = [
         name: '论坛首页',
         component: _import('forum/index'),
         meta: {title: '论坛首页', icon: 'forum'}
+      },
+      {
+        path: 'trash',
+        name: '回收站',
+        component: _import('forum/trash'),
+        meta: {title: '回收站', icon: 'delete'}
       }
     ]
   },
@@ -93,6 +102,13 @@ export const asyncRouterMap = [
         component: _import('user/role'),
         meta: {title: '权限管理', icon: 'password'},
         menu: 'role'
+      },
+      {
+        path: 'report',
+        name: '举报管理',
+        component: _import('report/index'),
+        meta: {title: '举报管理', icon: 'warning'},
+        menu: 'report'
       },
     ]
   },

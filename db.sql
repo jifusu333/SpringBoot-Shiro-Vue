@@ -209,9 +209,60 @@ CREATE TABLE `forum_post` (
   `type` tinyint(1) DEFAULT '1' COMMENT '类型：1-普通留言，2-公告',
   `create_time` timestamp NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `update_time` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
-  `delete_status` varchar(1) DEFAULT '1' COMMENT '是否有效  1.有效  2无效',
+  `delete_time` timestamp NULL DEFAULT NULL COMMENT '删除时间（回收站）',
+  `delete_status` varchar(1) DEFAULT '1' COMMENT '是否有效  1.有效  2.回收站  3.已永久删除',
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='论坛帖子表';
+
+-- ----------------------------
+-- Table structure for report
+-- ----------------------------
+DROP TABLE IF EXISTS `report`;
+CREATE TABLE `report` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `reporter_id` int(11) NOT NULL COMMENT '举报者ID',
+  `reporter_nickname` varchar(255) DEFAULT '' COMMENT '举报者昵称',
+  `target_type` tinyint(1) NOT NULL COMMENT '举报类型：1-帖子  2-回复',
+  `target_id` int(11) NOT NULL COMMENT '被举报的目标ID',
+  `target_user_id` int(11) NOT NULL COMMENT '被举报的用户ID',
+  `target_nickname` varchar(255) DEFAULT '' COMMENT '被举报的用户昵称',
+  `report_reason` varchar(500) DEFAULT '' COMMENT '举报原因',
+  `report_content` text COMMENT '被举报的内容',
+  `status` tinyint(1) DEFAULT '0' COMMENT '处理状态：0-待处理  1-已处理',
+  `handle_result` tinyint(1) DEFAULT NULL COMMENT '处理结果：0-驳回  1-禁用发言',
+  `handle_remark` varchar(500) DEFAULT '' COMMENT '处理备注',
+  `ban_days` int(11) DEFAULT NULL COMMENT '禁言天数',
+  `handler_id` int(11) DEFAULT NULL COMMENT '处理者ID',
+  `create_time` timestamp NULL DEFAULT CURRENT_TIMESTAMP COMMENT '举报时间',
+  `handle_time` timestamp NULL DEFAULT NULL COMMENT '处理时间',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='举报表';
+
+-- ----------------------------
+-- Table structure for user_ban
+-- ----------------------------
+DROP TABLE IF EXISTS `user_ban`;
+CREATE TABLE `user_ban` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `user_id` int(11) NOT NULL COMMENT '被禁言的用户ID',
+  `nickname` varchar(255) DEFAULT '' COMMENT '用户昵称',
+  `ban_type` tinyint(1) DEFAULT '1' COMMENT '禁言类型：1-论坛发言',
+  `ban_reason` varchar(500) DEFAULT '' COMMENT '禁言原因',
+  `ban_start_time` timestamp NULL DEFAULT CURRENT_TIMESTAMP COMMENT '禁言开始时间',
+  `ban_end_time` timestamp NULL DEFAULT NULL COMMENT '禁言结束时间',
+  `handler_id` int(11) DEFAULT NULL COMMENT '处理者ID',
+  `is_active` tinyint(1) DEFAULT '1' COMMENT '是否有效：1-有效  0-已过期',
+  `create_time` timestamp NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户禁言表';
+
+-- ----------------------------
+-- Table structure for report
+-- ----------------------------
+ALTER TABLE `sys_user` ADD COLUMN `theme` varchar(20) DEFAULT 'light' COMMENT '主题：light-浅色，dark-深色' AFTER `email`;
+ALTER TABLE `sys_user` ADD COLUMN `language` varchar(10) DEFAULT 'zh' COMMENT '语言：zh-中文，en-英文' AFTER `theme`;
+ALTER TABLE `sys_user` ADD COLUMN `can_post` tinyint(1) DEFAULT '1' COMMENT '是否允许发帖：1-允许，0-禁止' AFTER `language`;
+ALTER TABLE `sys_user` ADD COLUMN `ban_end_time` timestamp NULL DEFAULT NULL COMMENT '禁言结束时间' AFTER `can_post`;
 
 -- ----------------------------
 -- Table structure for forum_reply

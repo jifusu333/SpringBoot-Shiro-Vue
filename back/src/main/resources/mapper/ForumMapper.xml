@@ -12,6 +12,7 @@
         <result column="type" property="type"/>
         <result column="create_time" property="createTime"/>
         <result column="update_time" property="updateTime"/>
+        <result column="delete_time" property="deleteTime"/>
     </resultMap>
 
     <resultMap id="ReplyResultMap" type="com.alibaba.fastjson.JSONObject">
@@ -53,6 +54,28 @@
         LIMIT #{offSet}, #{pageRow}
     </select>
 
+    <select id="countTrashPosts" resultType="Integer">
+        SELECT count(0)
+        FROM forum_post p
+        WHERE p.delete_status = '2'
+    </select>
+
+    <select id="listTrashPosts" resultMap="PostResultMap">
+        SELECT p.id,
+               p.user_id,
+               p.nickname,
+               p.title,
+               p.content,
+               p.type,
+               date_format(p.create_time, '%Y.%m.%d %T') createTime,
+               date_format(p.update_time, '%Y.%m.%d %T') updateTime,
+               date_format(p.delete_time, '%Y.%m.%d %T') deleteTime
+        FROM forum_post p
+        WHERE p.delete_status = '2'
+        ORDER BY p.delete_time DESC
+        LIMIT #{offSet}, #{pageRow}
+    </select>
+
     <select id="getPostById" resultMap="PostResultMap">
         SELECT p.id,
                p.user_id,
@@ -73,11 +96,32 @@
         VALUES (#{userId}, #{nickname}, #{title}, #{content}, #{type})
     </insert>
 
-    <update id="deletePost" parameterType="com.alibaba.fastjson.JSONObject">
+    <update id="moveToTrash">
         UPDATE forum_post
-        SET delete_status = '2'
+        SET delete_status = '2',
+            delete_time = NOW()
         WHERE id = #{id}
     </update>
+
+    <update id="restoreFromTrash">
+        UPDATE forum_post
+        SET delete_status = '1',
+            delete_time = NULL
+        WHERE id = #{id}
+    </update>
+
+    <update id="permanentDeletePost">
+        UPDATE forum_post
+        SET delete_status = '3'
+        WHERE id = #{id}
+    </update>
+
+    <delete id="cleanExpiredTrashPosts">
+        DELETE FROM forum_post
+        WHERE delete_status = '2'
+          AND delete_time IS NOT NULL
+          AND DATEDIFF(NOW(), delete_time) >= 7
+    </delete>
 
     <select id="countReplies" resultType="Integer">
         SELECT count(0)

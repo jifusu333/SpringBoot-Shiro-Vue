@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.heeexy.example.dao.ReportDao">
+
+    <resultMap id="ReportResultMap" type="com.alibaba.fastjson.JSONObject">
+        <id column="id" property="id"/>
+        <result column="reporter_id" property="reporterId"/>
+        <result column="reporter_nickname" property="reporterNickname"/>
+        <result column="target_type" property="targetType"/>
+        <result column="target_id" property="targetId"/>
+        <result column="target_user_id" property="targetUserId"/>
+        <result column="target_nickname" property="targetNickname"/>
+        <result column="report_reason" property="reportReason"/>
+        <result column="report_content" property="reportContent"/>
+        <result column="status" property="status"/>
+        <result column="handle_result" property="handleResult"/>
+        <result column="handle_remark" property="handleRemark"/>
+        <result column="ban_days" property="banDays"/>
+        <result column="handler_id" property="handlerId"/>
+        <result column="create_time" property="createTime"/>
+        <result column="handle_time" property="handleTime"/>
+    </resultMap>
+
+    <select id="countReports" resultType="Integer">
+        SELECT count(0)
+        FROM report r
+        WHERE 1=1
+        <if test="status != null and status != ''">
+            AND r.status = #{status}
+        </if>
+    </select>
+
+    <select id="listReports" resultMap="ReportResultMap">
+        SELECT r.id,
+               r.reporter_id,
+               r.reporter_nickname,
+               r.target_type,
+               r.target_id,
+               r.target_user_id,
+               r.target_nickname,
+               r.report_reason,
+               r.report_content,
+               r.status,
+               r.handle_result,
+               r.handle_remark,
+               r.ban_days,
+               r.handler_id,
+               date_format(r.create_time, '%Y.%m.%d %T') createTime,
+               date_format(r.handle_time, '%Y.%m.%d %T') handleTime
+        FROM report r
+        WHERE 1=1
+        <if test="status != null and status != ''">
+            AND r.status = #{status}
+        </if>
+        ORDER BY r.create_time DESC
+        LIMIT #{offSet}, #{pageRow}
+    </select>
+
+    <select id="getReportById" resultMap="ReportResultMap">
+        SELECT r.id,
+               r.reporter_id,
+               r.reporter_nickname,
+               r.target_type,
+               r.target_id,
+               r.target_user_id,
+               r.target_nickname,
+               r.report_reason,
+               r.report_content,
+               r.status,
+               r.handle_result,
+               r.handle_remark,
+               r.ban_days,
+               r.handler_id,
+               date_format(r.create_time, '%Y.%m.%d %T') createTime,
+               date_format(r.handle_time, '%Y.%m.%d %T') handleTime
+        FROM report r
+        WHERE r.id = #{id}
+    </select>
+
+    <insert id="addReport" parameterType="com.alibaba.fastjson.JSONObject" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO report
+            (reporter_id, reporter_nickname, target_type, target_id, target_user_id, target_nickname,
+             report_reason, report_content, status)
+        VALUES (#{reporterId}, #{reporterNickname}, #{targetType}, #{targetId}, #{targetUserId}, #{targetNickname},
+                #{reportReason}, #{reportContent}, 0)
+    </insert>
+
+    <update id="updateReport" parameterType="com.alibaba.fastjson.JSONObject">
+        UPDATE report
+        SET status         = #{status},
+            handle_result  = #{handleResult},
+            handle_remark  = #{handleRemark},
+            ban_days       = #{banDays},
+            handler_id     = #{handlerId},
+            handle_time    = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <select id="listAdminUserIds" resultType="Integer">
+        SELECT DISTINCT u.id
+        FROM sys_user u
+                 JOIN sys_user_role ur ON u.id = ur.user_id
+                 JOIN sys_role r ON ur.role_id = r.id
+        WHERE r.id = 1
+          AND u.delete_status = '1'
+    </select>
+
+</mapper>
