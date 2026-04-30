@@ -146,7 +146,15 @@ CREATE TABLE `sys_user` (
   `username` varchar(255) DEFAULT NULL COMMENT '用户名',
   `password` varchar(255) DEFAULT NULL COMMENT '密码',
   `nickname` varchar(255) DEFAULT NULL COMMENT '昵称',
+  `email` varchar(255) DEFAULT '' COMMENT '邮箱',
   `avatar` text COMMENT '头像',
+  `login_status` tinyint(1) DEFAULT '1' COMMENT '登录状态：1-允许登录，0-禁止登录',
+  `password_error_count` int(11) DEFAULT '0' COMMENT '密码错误次数',
+  `lock_until_time` timestamp NULL DEFAULT NULL COMMENT '锁定结束时间',
+  `last_login_ip` varchar(50) DEFAULT '' COMMENT '最后登录IP',
+  `last_login_location` varchar(255) DEFAULT '' COMMENT '最后登录地区',
+  `last_login_device` varchar(255) DEFAULT '' COMMENT '最后登录设备',
+  `last_login_time` timestamp NULL DEFAULT NULL COMMENT '最后登录时间',
   `create_time` timestamp NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `update_time` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '修改时间',
   `delete_status` varchar(1) DEFAULT '1' COMMENT '是否有效  1有效  2无效',
@@ -244,5 +252,82 @@ CREATE TABLE `user_location` (
 -- ----------------------------
 INSERT INTO `sys_permission` VALUES (801, 'location', '定位管理', 'location:list', '列表', 1);
 INSERT INTO `sys_permission` VALUES (802, 'location', '定位管理', 'location:update', '更新', 2);
+
+-- ----------------------------
+-- Add new permissions
+-- ----------------------------
+INSERT INTO `sys_permission` VALUES (901, 'userStatus', '用户状态管理', 'userStatus:list', '列表', 1);
+INSERT INTO `sys_permission` VALUES (902, 'userStatus', '用户状态管理', 'userStatus:update', '修改状态', 2);
+INSERT INTO `sys_permission` VALUES (1001, 'whitelist', '白名单管理', 'whitelist:list', '列表', 1);
+INSERT INTO `sys_permission` VALUES (1002, 'whitelist', '白名单管理', 'whitelist:add', '新增', 2);
+INSERT INTO `sys_permission` VALUES (1003, 'whitelist', '白名单管理', 'whitelist:delete', '删除', 2);
+
+-- ----------------------------
+-- Assign new permissions to admin
+-- ----------------------------
+INSERT INTO `sys_role_permission` VALUES (25, 1, 901, NOW(), NOW(), '1');
+INSERT INTO `sys_role_permission` VALUES (26, 1, 902, NOW(), NOW(), '1');
+INSERT INTO `sys_role_permission` VALUES (27, 1, 1001, NOW(), NOW(), '1');
+INSERT INTO `sys_role_permission` VALUES (28, 1, 1002, NOW(), NOW(), '1');
+INSERT INTO `sys_role_permission` VALUES (29, 1, 1003, NOW(), NOW(), '1');
+
+-- ----------------------------
+-- Table structure for login_record
+-- ----------------------------
+DROP TABLE IF EXISTS `login_record`;
+CREATE TABLE `login_record` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `user_id` int(11) NOT NULL COMMENT '用户ID',
+  `username` varchar(255) DEFAULT '' COMMENT '用户名',
+  `nickname` varchar(255) DEFAULT '' COMMENT '昵称',
+  `ip_address` varchar(50) DEFAULT '' COMMENT 'IP地址',
+  `location` varchar(255) DEFAULT '' COMMENT '登录地区',
+  `device` varchar(255) DEFAULT '' COMMENT '登录设备',
+  `browser` varchar(255) DEFAULT '' COMMENT '浏览器',
+  `os` varchar(255) DEFAULT '' COMMENT '操作系统',
+  `login_status` tinyint(1) DEFAULT '1' COMMENT '登录状态：1-成功，0-失败',
+  `failure_reason` varchar(255) DEFAULT '' COMMENT '失败原因',
+  `create_time` timestamp NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='登录记录表';
+
+-- ----------------------------
+-- Table structure for mail
+-- ----------------------------
+DROP TABLE IF EXISTS `mail`;
+CREATE TABLE `mail` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `from_user_id` int(11) DEFAULT NULL COMMENT '发送者ID，系统发送为NULL',
+  `to_user_id` int(11) NOT NULL COMMENT '接收者ID',
+  `title` varchar(255) DEFAULT '' COMMENT '邮件标题',
+  `content` text COMMENT '邮件内容',
+  `mail_type` tinyint(1) DEFAULT '1' COMMENT '邮件类型：1-系统通知，2-安全提醒，3-普通邮件',
+  `is_read` tinyint(1) DEFAULT '0' COMMENT '是否已读：0-未读，1-已读',
+  `read_time` timestamp NULL DEFAULT NULL COMMENT '阅读时间',
+  `create_time` timestamp NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `delete_status` varchar(1) DEFAULT '1' COMMENT '是否有效  1.有效  2无效',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='邮件表';
+
+-- ----------------------------
+-- Table structure for whitelist
+-- ----------------------------
+DROP TABLE IF EXISTS `whitelist`;
+CREATE TABLE `whitelist` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `user_id` int(11) NOT NULL COMMENT '用户ID',
+  `nickname` varchar(255) DEFAULT '' COMMENT '用户昵称',
+  `whitelist_type` tinyint(1) DEFAULT '1' COMMENT '白名单类型：1-IP/地区，2-时间段',
+  `ip_address` varchar(50) DEFAULT '' COMMENT '允许的IP地址，支持通配符',
+  `location` varchar(255) DEFAULT '' COMMENT '允许的地区',
+  `start_time` varchar(10) DEFAULT '' COMMENT '允许开始时间 HH:mm',
+  `end_time` varchar(10) DEFAULT '' COMMENT '允许结束时间 HH:mm',
+  `description` varchar(255) DEFAULT '' COMMENT '描述',
+  `is_enabled` tinyint(1) DEFAULT '1' COMMENT '是否启用：1-启用，0-禁用',
+  `create_time` timestamp NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `delete_status` varchar(1) DEFAULT '1' COMMENT '是否有效  1.有效  2无效',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='白名单表';
 
 SET FOREIGN_KEY_CHECKS = 1;

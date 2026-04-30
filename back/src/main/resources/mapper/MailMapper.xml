@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.heeexy.example.dao.MailDao">
+
+    <resultMap id="MailResultMap" type="com.alibaba.fastjson.JSONObject">
+        <id column="id" property="id"/>
+        <result column="from_user_id" property="fromUserId"/>
+        <result column="to_user_id" property="toUserId"/>
+        <result column="title" property="title"/>
+        <result column="content" property="content"/>
+        <result column="mail_type" property="mailType"/>
+        <result column="is_read" property="isRead"/>
+        <result column="read_time" property="readTime"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <select id="countMails" resultType="Integer">
+        SELECT count(0)
+        FROM mail m
+        WHERE m.to_user_id = #{userId}
+          AND m.delete_status = '1'
+    </select>
+
+    <select id="listMails" resultMap="MailResultMap">
+        SELECT m.id,
+               m.from_user_id,
+               m.to_user_id,
+               m.title,
+               m.content,
+               m.mail_type,
+               m.is_read,
+               date_format(m.read_time, '%Y.%m.%d %T')   readTime,
+               date_format(m.create_time, '%Y.%m.%d %T') createTime
+        FROM mail m
+        WHERE m.to_user_id = #{userId}
+          AND m.delete_status = '1'
+        ORDER BY m.create_time DESC
+        LIMIT #{offSet}, #{pageRow}
+    </select>
+
+    <insert id="addMail" parameterType="com.alibaba.fastjson.JSONObject">
+        INSERT INTO mail (from_user_id, to_user_id, title, content, mail_type)
+        VALUES (#{fromUserId}, #{toUserId}, #{title}, #{content}, #{mailType})
+    </insert>
+
+    <update id="markAsRead">
+        UPDATE mail
+        SET is_read   = 1,
+            read_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="markAllAsRead">
+        UPDATE mail
+        SET is_read   = 1,
+            read_time = NOW()
+        WHERE to_user_id = #{userId}
+          AND is_read = 0
+          AND delete_status = '1'
+    </update>
+
+    <select id="countUnreadMails" resultType="Integer">
+        SELECT count(0)
+        FROM mail m
+        WHERE m.to_user_id = #{userId}
+          AND m.is_read = 0
+          AND m.delete_status = '1'
+    </select>
+
+    <select id="getMailById" resultMap="MailResultMap">
+        SELECT m.id,
+               m.from_user_id,
+               m.to_user_id,
+               m.title,
+               m.content,
+               m.mail_type,
+               m.is_read,
+               date_format(m.read_time, '%Y.%m.%d %T')   readTime,
+               date_format(m.create_time, '%Y.%m.%d %T') createTime
+        FROM mail m
+        WHERE m.id = #{id}
+          AND m.delete_status = '1'
+    </select>
+
+    <update id="deleteMail">
+        UPDATE mail
+        SET delete_status = '2'
+        WHERE id = #{id}
+    </update>
+
+</mapper>

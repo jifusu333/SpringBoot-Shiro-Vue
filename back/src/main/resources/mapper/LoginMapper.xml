@@ -11,6 +11,87 @@
           AND u.delete_status = '1'
     </select>
 
+    <select id="getUserByUsername" resultType="com.alibaba.fastjson.JSONObject">
+        SELECT u.id                       userId,
+               u.username,
+               u.nickname,
+               u.email,
+               u.login_status,
+               u.password_error_count,
+               u.lock_until_time,
+               u.last_login_ip,
+               u.last_login_location,
+               u.last_login_device,
+               u.last_login_time
+        FROM sys_user u
+        WHERE u.username = #{username}
+          AND u.delete_status = '1'
+        LIMIT 1
+    </select>
+
+    <update id="updatePasswordErrorCount">
+        UPDATE sys_user
+        SET password_error_count = #{count}
+        WHERE id = #{userId}
+    </update>
+
+    <update id="updateLockTime">
+        UPDATE sys_user
+        SET lock_until_time = #{lockUntilTime}
+        WHERE id = #{userId}
+    </update>
+
+    <update id="resetPasswordErrorAndLock">
+        UPDATE sys_user
+        SET password_error_count = 0,
+            lock_until_time     = NULL
+        WHERE id = #{userId}
+    </update>
+
+    <update id="updateLastLoginInfo">
+        UPDATE sys_user
+        SET last_login_ip       = #{ipAddress},
+            last_login_location = #{location},
+            last_login_device   = #{device},
+            last_login_time     = NOW()
+        WHERE id = #{userId}
+    </update>
+
+    <select id="isAdmin" resultType="boolean">
+        SELECT EXISTS(
+            SELECT 1
+            FROM sys_user_role ur
+                     INNER JOIN sys_role r ON ur.role_id = r.id
+            WHERE ur.user_id = #{userId}
+              AND r.id = 1
+              AND r.delete_status = '1'
+        )
+    </select>
+
+    <select id="getAllAdminUserIds" resultType="Integer">
+        SELECT DISTINCT ur.user_id
+        FROM sys_user_role ur
+                 INNER JOIN sys_role r ON ur.role_id = r.id
+        WHERE r.id = 1
+          AND r.delete_status = '1'
+    </select>
+
+    <select id="getUserWhitelist" resultType="com.alibaba.fastjson.JSONObject">
+        SELECT w.id,
+               w.user_id,
+               w.whitelist_type,
+               w.ip_address,
+               w.location,
+               w.start_time,
+               w.end_time,
+               w.is_enabled
+        FROM whitelist w
+        WHERE w.user_id = #{userId}
+          AND w.is_enabled = 1
+          AND w.delete_status = '1'
+        ORDER BY w.whitelist_type
+    </select>
+
 
     <resultMap id="userInfo" type="com.heeexy.example.dto.session.SessionUserInfo">
         <id column="userId" property="userId"/>

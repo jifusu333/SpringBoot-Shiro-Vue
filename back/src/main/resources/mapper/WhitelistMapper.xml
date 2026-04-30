@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.heeexy.example.dao.WhitelistDao">
+
+    <resultMap id="WhitelistResultMap" type="com.alibaba.fastjson.JSONObject">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="nickname" property="nickname"/>
+        <result column="whitelist_type" property="whitelistType"/>
+        <result column="ip_address" property="ipAddress"/>
+        <result column="location" property="location"/>
+        <result column="start_time" property="startTime"/>
+        <result column="end_time" property="endTime"/>
+        <result column="description" property="description"/>
+        <result column="is_enabled" property="isEnabled"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <select id="countWhitelists" resultType="Integer">
+        SELECT count(0)
+        FROM whitelist w
+        WHERE w.delete_status = '1'
+          <if test="userId != null and userId != ''">
+              AND w.user_id = #{userId}
+          </if>
+    </select>
+
+    <select id="listWhitelists" resultMap="WhitelistResultMap">
+        SELECT w.id,
+               w.user_id,
+               w.nickname,
+               w.whitelist_type,
+               w.ip_address,
+               w.location,
+               w.start_time,
+               w.end_time,
+               w.description,
+               w.is_enabled,
+               date_format(w.create_time, '%Y.%m.%d %T') createTime,
+               date_format(w.update_time, '%Y.%m.%d %T') updateTime
+        FROM whitelist w
+        WHERE w.delete_status = '1'
+          <if test="userId != null and userId != ''">
+              AND w.user_id = #{userId}
+          </if>
+        ORDER BY w.create_time DESC
+        LIMIT #{offSet}, #{pageRow}
+    </select>
+
+    <insert id="addWhitelist" parameterType="com.alibaba.fastjson.JSONObject">
+        INSERT INTO whitelist (user_id, nickname, whitelist_type, ip_address, location, start_time, end_time,
+                                description, is_enabled)
+        VALUES (#{userId}, #{nickname}, #{whitelistType}, #{ipAddress}, #{location}, #{startTime}, #{endTime},
+                #{description}, #{isEnabled})
+    </insert>
+
+    <update id="updateWhitelist" parameterType="com.alibaba.fastjson.JSONObject">
+        UPDATE whitelist
+        SET whitelist_type = #{whitelistType},
+            ip_address     = #{ipAddress},
+            location       = #{location},
+            start_time     = #{startTime},
+            end_time       = #{endTime},
+            description    = #{description},
+            is_enabled     = #{isEnabled}
+        WHERE id = #{id}
+    </update>
+
+    <update id="deleteWhitelist">
+        UPDATE whitelist
+        SET delete_status = '2'
+        WHERE id = #{id}
+    </update>
+
+    <select id="getWhitelistById" resultMap="WhitelistResultMap">
+        SELECT w.id,
+               w.user_id,
+               w.nickname,
+               w.whitelist_type,
+               w.ip_address,
+               w.location,
+               w.start_time,
+               w.end_time,
+               w.description,
+               w.is_enabled,
+               date_format(w.create_time, '%Y.%m.%d %T') createTime,
+               date_format(w.update_time, '%Y.%m.%d %T') updateTime
+        FROM whitelist w
+        WHERE w.id = #{id}
+          AND w.delete_status = '1'
+    </select>
+
+    <select id="getWhitelistsByUserId" resultMap="WhitelistResultMap">
+        SELECT w.id,
+               w.user_id,
+               w.nickname,
+               w.whitelist_type,
+               w.ip_address,
+               w.location,
+               w.start_time,
+               w.end_time,
+               w.description,
+               w.is_enabled,
+               date_format(w.create_time, '%Y.%m.%d %T') createTime,
+               date_format(w.update_time, '%Y.%m.%d %T') updateTime
+        FROM whitelist w
+        WHERE w.user_id = #{userId}
+          AND w.is_enabled = 1
+          AND w.delete_status = '1'
+        ORDER BY w.whitelist_type
+    </select>
+
+</mapper>
