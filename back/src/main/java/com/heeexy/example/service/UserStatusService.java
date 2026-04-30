@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * 用户状态管理服务
@@ -18,6 +19,9 @@ public class UserStatusService {
     @Autowired
     private UserStatusDao userStatusDao;
 
+    @Autowired
+    private TokenService tokenService;
+
     /**
      * 获取用户状态列表
      */
@@ -25,6 +29,13 @@ public class UserStatusService {
         CommonUtil.fillPageParam(jsonObject);
         int count = userStatusDao.countUsers(jsonObject);
         List<JSONObject> list = userStatusDao.listUsers(jsonObject);
+        
+        Set<Integer> onlineUserIds = tokenService.getOnlineUserIds();
+        for (JSONObject user : list) {
+            int userId = user.getIntValue("userId");
+            user.put("isOnline", onlineUserIds.contains(userId));
+        }
+        
         return CommonUtil.successPage(jsonObject, list, count);
     }
 
@@ -36,6 +47,11 @@ public class UserStatusService {
         int userId = jsonObject.getIntValue("userId");
         int loginStatus = jsonObject.getIntValue("loginStatus");
         userStatusDao.updateLoginStatus(userId, loginStatus);
+        
+        if (loginStatus == 0) {
+            tokenService.invalidateUserTokens(userId);
+        }
+        
         return CommonUtil.successJson();
     }
 

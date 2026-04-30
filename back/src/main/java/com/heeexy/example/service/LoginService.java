@@ -78,9 +78,7 @@ public class LoginService {
             throw new CommonJsonException(error);
         }
 
-        if (!checkWhitelist(userId)) {
-            throw new CommonJsonException(ErrorEnum.E_30003);
-        }
+        checkWhitelist(userId);
 
         JSONObject checkResult = loginDao.checkUser(username, password);
         if (checkResult == null) {
@@ -133,11 +131,12 @@ public class LoginService {
 
     /**
      * 检查白名单
+     * 不满足条件时抛出具体异常
      */
-    private boolean checkWhitelist(int userId) {
+    private void checkWhitelist(int userId) {
         List<JSONObject> whitelists = loginDao.getUserWhitelist(userId);
         if (whitelists == null || whitelists.isEmpty()) {
-            return true;
+            return;
         }
 
         boolean hasTimeWhitelist = false;
@@ -168,12 +167,11 @@ public class LoginService {
         }
 
         if (hasTimeWhitelist && !timeAllowed) {
-            return false;
+            throw new CommonJsonException(ErrorEnum.E_30003);
         }
         if (hasLocationWhitelist && !locationAllowed) {
-            return false;
+            throw new CommonJsonException(ErrorEnum.E_30004);
         }
-        return true;
     }
 
     /**
