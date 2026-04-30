@@ -17,6 +17,18 @@
       </el-table-column>
       <el-table-column prop="nickname" label="昵称" width="120" align="center"></el-table-column>
       <el-table-column prop="username" label="用户名" width="120" align="center"></el-table-column>
+      <el-table-column prop="isOnline" label="在线状态" width="90" align="center">
+        <template slot-scope="scope">
+          <span v-if="scope.row.isOnline">
+            <span class="online-dot"></span>
+            <span class="online-text">在线</span>
+          </span>
+          <span v-else>
+            <span class="offline-dot"></span>
+            <span class="offline-text">离线</span>
+          </span>
+        </template>
+      </el-table-column>
       <el-table-column prop="email" label="邮箱" min-width="150" align="center">
         <template slot-scope="scope">
           <span>{{ scope.row.email || '-' }}</span>
@@ -190,6 +202,32 @@ export default {
   margin: 0;
   font-size: 18px;
   color: #303133;
+}
+
+.online-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #67c23a;
+  margin-right: 5px;
+}
+
+.offline-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #909399;
+  margin-right: 5px;
+}
+
+.online-text {
+  color: #67c23a;
+}
+
+.offline-text {
+  color: #909399;
 }
 
 .pagination {
