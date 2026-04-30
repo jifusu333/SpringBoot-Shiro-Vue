@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.heeexy.example.dao.UserStatusDao">
+
+    <resultMap id="UserStatusResultMap" type="com.alibaba.fastjson.JSONObject">
+        <id column="id" property="userId"/>
+        <result column="username" property="username"/>
+        <result column="nickname" property="nickname"/>
+        <result column="email" property="email"/>
+        <result column="login_status" property="loginStatus"/>
+        <result column="password_error_count" property="passwordErrorCount"/>
+        <result column="lock_until_time" property="lockUntilTime"/>
+        <result column="last_login_ip" property="lastLoginIp"/>
+        <result column="last_login_location" property="lastLoginLocation"/>
+        <result column="last_login_device" property="lastLoginDevice"/>
+        <result column="last_login_time" property="lastLoginTime"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <select id="countUsers" resultType="Integer">
+        SELECT count(0)
+        FROM sys_user u
+                 INNER JOIN sys_user_role ur ON u.id = ur.user_id
+        WHERE ur.role_id = 5
+          AND u.delete_status = '1'
+    </select>
+
+    <select id="listUsers" resultMap="UserStatusResultMap">
+        SELECT u.id,
+               u.username,
+               u.nickname,
+               u.email,
+               u.login_status,
+               u.password_error_count,
+               u.lock_until_time,
+               u.last_login_ip,
+               u.last_login_location,
+               u.last_login_device,
+               date_format(u.last_login_time, '%Y.%m.%d %T') lastLoginTime,
+               date_format(u.create_time, '%Y.%m.%d %T')     createTime
+        FROM sys_user u
+                 INNER JOIN sys_user_role ur ON u.id = ur.user_id
+        WHERE ur.role_id = 5
+          AND u.delete_status = '1'
+        ORDER BY u.id DESC
+        LIMIT #{offSet}, #{pageRow}
+    </select>
+
+    <update id="updateLoginStatus">
+        UPDATE sys_user
+        SET login_status = #{loginStatus}
+        WHERE id = #{userId}
+    </update>
+
+    <update id="unlockUser">
+        UPDATE sys_user
+        SET password_error_count = 0,
+            lock_until_time     = NULL
+        WHERE id = #{userId}
+    </update>
+
+    <select id="getUserStatusById" resultMap="UserStatusResultMap">
+        SELECT u.id,
+               u.username,
+               u.nickname,
+               u.email,
+               u.login_status,
+               u.password_error_count,
+               u.lock_until_time,
+               u.last_login_ip,
+               u.last_login_location,
+               u.last_login_device,
+               date_format(u.last_login_time, '%Y.%m.%d %T') lastLoginTime,
+               date_format(u.create_time, '%Y.%m.%d %T')     createTime
+        FROM sys_user u
+        WHERE u.id = #{userId}
+          AND u.delete_status = '1'
+    </select>
+
+</mapper>

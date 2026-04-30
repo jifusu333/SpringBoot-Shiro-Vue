@@ -4,6 +4,24 @@
              label-width="0px"
              class="card-box login-form">
       <h3 class="title">后台管理系统</h3>
+
+      <el-alert
+        v-if="loginError && errorMessage"
+        :title="errorMessage"
+        :type="errorType"
+        :closable="false"
+        show-icon
+        class="error-alert">
+      </el-alert>
+
+      <el-alert
+        v-if="!isRegister"
+        title="提示：每个用户只有3次密码输入错误机会，错误3次后账号将被锁定5分钟"
+        type="info"
+        :closable="false"
+        class="info-alert">
+      </el-alert>
+
       <el-form-item v-if="!isRegister">
         <el-radio-group v-model="loginForm.loginType">
           <el-radio label="admin">管理员登录</el-radio>
@@ -67,6 +85,9 @@ export default {
   data() {
     return {
       isRegister: false,
+      loginError: false,
+      errorMessage: '',
+      errorType: 'error',
       loginForm: {
         username: 'admin',
         password: '123456',
@@ -83,6 +104,18 @@ export default {
       loading: false
     }
   },
+  watch: {
+    'loginForm.username'(newVal) {
+      if (newVal) {
+        this.loginError = false
+      }
+    },
+    'loginForm.password'(newVal) {
+      if (newVal) {
+        this.loginError = false
+      }
+    }
+  },
   methods: {
     toggleForm() {
       this.isRegister = !this.isRegister;
@@ -91,6 +124,7 @@ export default {
       this.loginForm.confirmPassword = '';
       this.loginForm.nickname = '';
       this.loginForm.inviteCode = '';
+      this.loginError = false;
       this.$refs.loginForm.clearValidate();
     },
     validateRegister() {
@@ -119,11 +153,25 @@ export default {
       this.$refs.loginForm.validate(valid => {
         if (valid) {
           this.loading = true
+          this.loginError = false
           this.$store.dispatch('Login', this.loginForm).then(data => {
             this.loading = false
             this.$router.push({path: '/'})
-          }).catch(() => {
+          }).catch(err => {
             this.loading = false
+            if (err && err.response && err.response.data) {
+              this.errorMessage = err.response.data.msg || '登录失败'
+              const code = err.response.data.code
+              if (code === '30001' || code === '30002' || code === '30003' || code === '30004') {
+                this.errorType = 'warning'
+              } else {
+                this.errorType = 'error'
+              }
+            } else {
+              this.errorMessage = '登录失败，请检查用户名和密码'
+              this.errorType = 'error'
+            }
+            this.loginError = true
           })
         } else {
           return false
@@ -199,6 +247,14 @@ $light_gray: #eee;
     margin-bottom: 10px;
   }
 
+  .error-alert {
+    margin-bottom: 15px;
+  }
+
+  .info-alert {
+    margin-bottom: 15px;
+  }
+
   .svg-container {
     padding: 6px 5px 6px 15px;
     color: $dark_gray;
@@ -225,7 +281,7 @@ $light_gray: #eee;
     right: 0;
     width: 400px;
     padding: 35px 35px 15px 35px;
-    margin: 120px auto;
+    margin: 80px auto;
   }
 
   .el-form-item {

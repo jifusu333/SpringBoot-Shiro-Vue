@@ -38,6 +38,21 @@ export const constantRouterMap = [
         meta: {title: '论坛首页', icon: 'forum'}
       }
     ]
+  },
+  {
+    path: '/mail',
+    component: Layout,
+    redirect: '/mail/index',
+    name: '邮件',
+    meta: {title: '邮件', icon: 'mail'},
+    children: [
+      {
+        path: 'index',
+        name: '邮件列表',
+        component: _import('mail/index'),
+        meta: {title: '邮件列表', icon: 'mail'}
+      }
+    ]
   }
 ]
 export default new Router({
@@ -94,6 +109,38 @@ export const asyncRouterMap = [
         component: _import('location/index'),
         meta: {title: '用户定位', icon: 'location'},
         menu: 'location'
+      }
+    ]
+  },
+  {
+    path: '/userStatus',
+    component: Layout,
+    redirect: '/userStatus/index',
+    name: '用户状态管理',
+    meta: {title: '用户状态管理', icon: 'userStatus'},
+    children: [
+      {
+        path: 'index',
+        name: '用户状态',
+        component: _import('userStatus/index'),
+        meta: {title: '用户状态', icon: 'userStatus'},
+        menu: 'userStatus'
+      }
+    ]
+  },
+  {
+    path: '/whitelist',
+    component: Layout,
+    redirect: '/whitelist/index',
+    name: '白名单管理',
+    meta: {title: '白名单管理', icon: 'whitelist'},
+    children: [
+      {
+        path: 'index',
+        name: '白名单列表',
+        component: _import('whitelist/index'),
+        meta: {title: '白名单列表', icon: 'whitelist'},
+        menu: 'whitelist'
       }
     ]
   },
