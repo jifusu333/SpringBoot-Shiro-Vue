@@ -134,6 +134,7 @@ INSERT INTO `sys_role_permission` VALUES (20, 4, 101, '2021-05-08 23:21:42', '20
 INSERT INTO `sys_role_permission` VALUES (21, 4, 102, '2021-05-08 23:21:42', '2021-05-08 23:21:42', '1');
 INSERT INTO `sys_role_permission` VALUES (22, 4, 103, '2021-05-08 23:21:42', '2021-05-08 23:21:42', '1');
 INSERT INTO `sys_role_permission` VALUES (23, 5, 601, '2021-05-08 23:21:42', '2021-05-08 23:21:42', '1');
+INSERT INTO `sys_role_permission` VALUES (24, 1, 801, '2026-04-30 00:00:00', '2026-04-30 00:00:00', '1');
 COMMIT;
 
 -- ----------------------------
@@ -186,5 +187,62 @@ INSERT INTO `sys_user_role` VALUES (11, 10008, 4);
 INSERT INTO `sys_user_role` VALUES (12, 10003, 1);
 INSERT INTO `sys_user_role` VALUES (13, 10007, 1);
 COMMIT;
+
+-- ----------------------------
+-- Table structure for forum_post
+-- ----------------------------
+DROP TABLE IF EXISTS `forum_post`;
+CREATE TABLE `forum_post` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `user_id` int(11) NOT NULL COMMENT '用户ID',
+  `nickname` varchar(255) DEFAULT '' COMMENT '用户昵称',
+  `title` varchar(255) DEFAULT '' COMMENT '标题',
+  `content` text COMMENT '内容',
+  `type` tinyint(1) DEFAULT '1' COMMENT '类型：1-普通留言，2-公告',
+  `create_time` timestamp NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `delete_status` varchar(1) DEFAULT '1' COMMENT '是否有效  1.有效  2无效',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='论坛帖子表';
+
+-- ----------------------------
+-- Table structure for forum_reply
+-- ----------------------------
+DROP TABLE IF EXISTS `forum_reply`;
+CREATE TABLE `forum_reply` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `post_id` int(11) NOT NULL COMMENT '帖子ID',
+  `user_id` int(11) NOT NULL COMMENT '用户ID',
+  `nickname` varchar(255) DEFAULT '' COMMENT '用户昵称',
+  `content` text COMMENT '内容',
+  `parent_id` int(11) DEFAULT '0' COMMENT '父回复ID（用于楼中楼）',
+  `create_time` timestamp NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `delete_status` varchar(1) DEFAULT '1' COMMENT '是否有效  1.有效  2无效',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='论坛回复表';
+
+-- ----------------------------
+-- Table structure for user_location
+-- ----------------------------
+DROP TABLE IF EXISTS `user_location`;
+CREATE TABLE `user_location` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `user_id` int(11) NOT NULL COMMENT '用户ID',
+  `nickname` varchar(255) DEFAULT '' COMMENT '用户昵称',
+  `latitude` decimal(10,7) DEFAULT NULL COMMENT '纬度',
+  `longitude` decimal(10,7) DEFAULT NULL COMMENT '经度',
+  `address` varchar(255) DEFAULT '' COMMENT '地址描述',
+  `create_time` timestamp NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `update_time` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `delete_status` varchar(1) DEFAULT '1' COMMENT '是否有效  1.有效  2无效',
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户定位表';
+
+-- ----------------------------
+-- Records of sys_permission - Add location permission
+-- ----------------------------
+INSERT INTO `sys_permission` VALUES (801, 'location', '定位管理', 'location:list', '列表', 1);
+INSERT INTO `sys_permission` VALUES (802, 'location', '定位管理', 'location:update', '更新', 2);
 
 SET FOREIGN_KEY_CHECKS = 1;

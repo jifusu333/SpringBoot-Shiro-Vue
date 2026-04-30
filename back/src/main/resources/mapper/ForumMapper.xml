@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.heeexy.example.dao.ForumDao">
+
+    <resultMap id="PostResultMap" type="com.alibaba.fastjson.JSONObject">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="nickname" property="nickname"/>
+        <result column="title" property="title"/>
+        <result column="content" property="content"/>
+        <result column="type" property="type"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <resultMap id="ReplyResultMap" type="com.alibaba.fastjson.JSONObject">
+        <id column="id" property="id"/>
+        <result column="post_id" property="postId"/>
+        <result column="user_id" property="userId"/>
+        <result column="nickname" property="nickname"/>
+        <result column="content" property="content"/>
+        <result column="parent_id" property="parentId"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <select id="countPosts" resultType="Integer">
+        SELECT count(0)
+        FROM forum_post p
+        WHERE p.delete_status = '1'
+        <if test="type != null and type != ''">
+            AND p.type = #{type}
+        </if>
+    </select>
+
+    <select id="listPosts" resultMap="PostResultMap">
+        SELECT p.id,
+               p.user_id,
+               p.nickname,
+               p.title,
+               p.content,
+               p.type,
+               date_format(p.create_time, '%Y.%m.%d %T') createTime,
+               date_format(p.update_time, '%Y.%m.%d %T') updateTime
+        FROM forum_post p
+        WHERE p.delete_status = '1'
+        <if test="type != null and type != ''">
+            AND p.type = #{type}
+        </if>
+        ORDER BY p.type DESC, p.id DESC
+        LIMIT #{offSet}, #{pageRow}
+    </select>
+
+    <select id="getPostById" resultMap="PostResultMap">
+        SELECT p.id,
+               p.user_id,
+               p.nickname,
+               p.title,
+               p.content,
+               p.type,
+               date_format(p.create_time, '%Y.%m.%d %T') createTime,
+               date_format(p.update_time, '%Y.%m.%d %T') updateTime
+        FROM forum_post p
+        WHERE p.id = #{id}
+          AND p.delete_status = '1'
+    </select>
+
+    <insert id="addPost" parameterType="com.alibaba.fastjson.JSONObject">
+        INSERT INTO forum_post
+            (user_id, nickname, title, content, type)
+        VALUES (#{userId}, #{nickname}, #{title}, #{content}, #{type})
+    </insert>
+
+    <update id="deletePost" parameterType="com.alibaba.fastjson.JSONObject">
+        UPDATE forum_post
+        SET delete_status = '2'
+        WHERE id = #{id}
+    </update>
+
+    <select id="countReplies" resultType="Integer">
+        SELECT count(0)
+        FROM forum_reply r
+        WHERE r.delete_status = '1'
+          AND r.post_id = #{postId}
+    </select>
+
+    <select id="listReplies" resultMap="ReplyResultMap">
+        SELECT r.id,
+               r.post_id,
+               r.user_id,
+               r.nickname,
+               r.content,
+               r.parent_id,
+               date_format(r.create_time, '%Y.%m.%d %T') createTime,
+               date_format(r.update_time, '%Y.%m.%d %T') updateTime
+        FROM forum_reply r
+        WHERE r.delete_status = '1'
+          AND r.post_id = #{postId}
+        ORDER BY r.id ASC
+        LIMIT #{offSet}, #{pageRow}
+    </select>
+
+    <select id="getReplyById" resultMap="ReplyResultMap">
+        SELECT r.id,
+               r.post_id,
+               r.user_id,
+               r.nickname,
+               r.content,
+               r.parent_id,
+               date_format(r.create_time, '%Y.%m.%d %T') createTime,
+               date_format(r.update_time, '%Y.%m.%d %T') updateTime
+        FROM forum_reply r
+        WHERE r.id = #{id}
+          AND r.delete_status = '1'
+    </select>
+
+    <insert id="addReply" parameterType="com.alibaba.fastjson.JSONObject">
+        INSERT INTO forum_reply
+            (post_id, user_id, nickname, content, parent_id)
+        VALUES (#{postId}, #{userId}, #{nickname}, #{content}, #{parentId})
+    </insert>
+
+    <update id="deleteReply" parameterType="com.alibaba.fastjson.JSONObject">
+        UPDATE forum_reply
+        SET delete_status = '2'
+        WHERE id = #{id}
+    </update>
+
+    <update id="deleteRepliesByPostId" parameterType="com.alibaba.fastjson.JSONObject">
+        UPDATE forum_reply
+        SET delete_status = '2'
+        WHERE post_id = #{id}
+    </update>
+
+</mapper>
