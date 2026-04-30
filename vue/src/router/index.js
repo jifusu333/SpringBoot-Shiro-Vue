@@ -23,6 +23,21 @@ export const constantRouterMap = [
         path: 'profile', name: '个人中心', component: _import('profile/index'), meta: {title: '个人中心', icon: 'user'}, hidden: true
       }
     ]
+  },
+  {
+    path: '/forum',
+    component: Layout,
+    redirect: '/forum/index',
+    name: '论坛',
+    meta: {title: '论坛', icon: 'forum'},
+    children: [
+      {
+        path: 'index',
+        name: '论坛首页',
+        component: _import('forum/index'),
+        meta: {title: '论坛首页', icon: 'forum'}
+      }
+    ]
   }
 ]
 export default new Router({
@@ -64,6 +79,22 @@ export const asyncRouterMap = [
         meta: {title: '权限管理', icon: 'password'},
         menu: 'role'
       },
+    ]
+  },
+  {
+    path: '/location',
+    component: Layout,
+    redirect: '/location/index',
+    name: '定位管理',
+    meta: {title: '定位管理', icon: 'location'},
+    children: [
+      {
+        path: 'index',
+        name: '用户定位',
+        component: _import('location/index'),
+        meta: {title: '用户定位', icon: 'location'},
+        menu: 'location'
+      }
     ]
   },
   {path: '*', redirect: '/404', hidden: true}

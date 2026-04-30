@@ -1,7 +1,7 @@
 <template>
   <scroll-bar>
     <el-menu mode="vertical" unique-opened :default-active="$route.path" :collapse="isCollapse"
-             background-color="#304156" text-color="#fff" active-text-color="#409EFF">
+             background-color="#2d3748" text-color="#e2e8f0" active-text-color="#ffffff">
       <sidebar-item :routes="permission_routers"></sidebar-item>
     </el-menu>
   </scroll-bar>

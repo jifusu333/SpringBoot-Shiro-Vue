@@ -2,43 +2,93 @@
   // 主体区域
   .main-container {
     min-height: 100%;
-    transition: margin-left 0.28s;
-    margin-left: 180px;
-  } // 侧边栏
+    transition: margin-left 0.3s ease-in-out;
+    margin-left: 200px;
+  }
+
+  // 侧边栏
   .sidebar-container {
-    transition: width 0.28s;
-    width: 180px!important;
+    transition: width 0.3s ease-in-out;
+    width: 200px!important;
     height: 100%;
     position: fixed;
     top: 0;
     bottom: 0;
     left: 0;
     z-index: 1001;
+    background: linear-gradient(180deg, $menuBg 0%, $subMenuBg 100%);
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+
     a {
       display: inline-block;
       width: 100%;
     }
+
     .svg-icon {
-      margin-right: 16px;
+      margin-right: 12px;
+      width: 20px;
+      height: 20px;
     }
+
     .el-menu {
       border: none;
       width: 100%;
+      background: transparent;
+      border-right: none;
+    }
+
+    .el-menu-item {
+      height: 50px;
+      line-height: 50px;
+      margin: 2px 8px;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+
+      &:hover {
+        background-color: rgba(102, 126, 234, 0.1) !important;
+        transform: translateX(2px);
+      }
+
+      &.is-active {
+        background: linear-gradient(90deg, $menuActive 0%, rgba(102, 126, 234, 0.7) 100%) !important;
+        color: $menuActiveText !important;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        transform: translateX(0);
+      }
+    }
+
+    .el-submenu__title {
+      height: 50px;
+      line-height: 50px;
+      margin: 2px 8px;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+
+      &:hover {
+        background-color: rgba(102, 126, 234, 0.1) !important;
+      }
+    }
+
+    .el-submenu.is-active > .el-submenu__title {
+      background-color: rgba(102, 126, 234, 0.15) !important;
     }
   }
+
   .hideSidebar {
-    .sidebar-container,.sidebar-container .el-menu {
-      width: 36px!important;
-      // overflow: inherit;
+    .sidebar-container,
+    .sidebar-container .el-menu {
+      width: 64px!important;
     }
+
     .main-container {
-      margin-left: 36px;
+      margin-left: 64px;
     }
-  }
-  .hideSidebar {
+
     .submenu-title-noDropdown {
-      padding-left: 10px!important;
+      padding-left: 0!important;
       position: relative;
+      justify-content: center;
+
       span {
         height: 0;
         width: 0;
@@ -48,53 +98,83 @@
         opacity: 0;
         display: inline-block;
       }
+
       &:hover {
         span {
           display: block;
-          border-radius: 3px;
+          border-radius: 6px;
           z-index: 1002;
           width: 140px;
-          height: 56px;
+          height: 50px;
+          line-height: 50px;
           visibility: visible;
           position: absolute;
           right: -145px;
           text-align: left;
-          text-indent: 20px;
+          text-indent: 16px;
           top: 0px;
-          background-color: $subMenuBg!important;
+          background-color: $menuBg!important;
           opacity: 1;
+          box-shadow: 4px 0 10px rgba(0, 0, 0, 0.1);
         }
       }
     }
+
     .el-submenu {
       &>.el-submenu__title {
-        padding-left: 10px!important;
+        padding-left: 0!important;
+        justify-content: center;
+
         &>span {
           display: none;
         }
+
         .el-submenu__icon-arrow {
           display: none;
         }
       }
+
       .nest-menu {
         .el-submenu__icon-arrow {
           display: block!important;
         }
+
         span {
           display: inline-block!important;
         }
       }
     }
+
+    .sidebar-container {
+      .el-menu-item {
+        margin: 2px 4px;
+        justify-content: center;
+      }
+
+      .el-submenu__title {
+        margin: 2px 4px;
+        justify-content: center;
+      }
+
+      .svg-icon {
+        margin-right: 0;
+      }
+    }
   }
+
   .nest-menu .el-submenu>.el-submenu__title,
   .el-submenu .el-menu-item {
     min-width: 180px!important;
     background-color: $subMenuBg!important;
+    margin: 0;
+    border-radius: 0;
+
     &:hover {
-      background-color: $menuHover!important;
+      background-color: rgba(102, 126, 234, 0.1)!important;
     }
   }
-  .el-menu--collapse .el-menu .el-submenu{
+
+  .el-menu--collapse .el-menu .el-submenu {
     min-width: 180px!important;
   }
 }
