@@ -1,7 +1,13 @@
 <template>
   <scroll-bar>
-    <el-menu mode="vertical" unique-opened :default-active="$route.path" :collapse="isCollapse"
-             background-color="#2d3748" text-color="#e2e8f0" active-text-color="#ffffff">
+    <el-menu 
+      mode="vertical" 
+      unique-opened 
+      :default-active="$route.path" 
+      :collapse="isCollapse"
+      :background-color="menuBgColor" 
+      :text-color="menuTextColor" 
+      :active-text-color="menuActiveColor">
       <sidebar-item :routes="permission_routers"></sidebar-item>
     </el-menu>
   </scroll-bar>
@@ -16,10 +22,20 @@
     computed: {
       ...mapGetters([
         'permission_routers',
-        'sidebar'
+        'sidebar',
+        'theme'
       ]),
       isCollapse() {
         return !this.sidebar.opened
+      },
+      menuBgColor() {
+        return this.theme === 'dark' ? '#1a1a2e' : '#2d3748'
+      },
+      menuTextColor() {
+        return '#e2e8f0'
+      },
+      menuActiveColor() {
+        return '#ffffff'
       }
     }
   }

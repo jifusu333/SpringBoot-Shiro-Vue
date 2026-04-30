@@ -2,10 +2,10 @@
   <div class="app-container">
     <el-card class="box-card">
       <div slot="header" class="clearfix">
-        <span>个人中心</span>
+        <span>{{ $t('profile.title') }}</span>
       </div>
       <el-form :model="userForm" :rules="rules" ref="userForm" label-width="100px">
-        <el-form-item label="头像">
+        <el-form-item :label="$t('profile.avatar')">
           <el-upload
             class="avatar-uploader"
             :auto-upload="false"
@@ -16,54 +16,54 @@
             <i v-else class="el-icon-plus avatar-uploader-icon"></i>
           </el-upload>
         </el-form-item>
-        <el-form-item label="用户名">
+        <el-form-item :label="$t('profile.username')">
           <el-input v-model="userForm.username" disabled></el-input>
         </el-form-item>
-        <el-form-item label="昵称" prop="nickname">
+        <el-form-item :label="$t('profile.nickname')" prop="nickname">
           <el-input v-model="userForm.nickname"></el-input>
         </el-form-item>
-        <el-form-item label="新密码">
-          <el-input type="password" v-model="userForm.password" placeholder="不填则不修改密码"></el-input>
+        <el-form-item :label="$t('profile.newPassword')">
+          <el-input type="password" v-model="userForm.password" :placeholder="$t('profile.noChangePassword')"></el-input>
         </el-form-item>
-        <el-form-item label="确认新密码">
-          <el-input type="password" v-model="userForm.confirmPassword" placeholder="不填则不修改密码"></el-input>
+        <el-form-item :label="$t('profile.confirmPassword')">
+          <el-input type="password" v-model="userForm.confirmPassword" :placeholder="$t('profile.noChangePassword')"></el-input>
         </el-form-item>
-        <el-divider content-position="left">显示设置</el-divider>
-        <el-form-item label="主题">
+        <el-divider content-position="left">{{ $t('profile.displaySettings') }}</el-divider>
+        <el-form-item :label="$t('profile.theme')">
           <el-radio-group v-model="userForm.theme" @change="handleThemeChange">
             <el-radio label="light">
               <span class="theme-preview">
                 <span class="theme-dot light"></span>
-                浅色主题
+                {{ $t('profile.light') }}
               </span>
             </el-radio>
             <el-radio label="dark">
               <span class="theme-preview">
                 <span class="theme-dot dark"></span>
-                深色主题
+                {{ $t('profile.dark') }}
               </span>
             </el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item label="语言">
+        <el-form-item :label="$t('profile.language')">
           <el-radio-group v-model="userForm.language" @change="handleLanguageChange">
             <el-radio label="zh">
               <span class="lang-option">
                 <span class="lang-icon">🇨🇳</span>
-                中文
+                {{ $t('profile.chinese') }}
               </span>
             </el-radio>
             <el-radio label="en">
               <span class="lang-option">
                 <span class="lang-icon">🇺🇸</span>
-                English
+                {{ $t('profile.english') }}
               </span>
             </el-radio>
           </el-radio-group>
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" @click="submitForm" :loading="loading">保存修改</el-button>
-          <el-button @click="resetForm">重置</el-button>
+          <el-button type="primary" @click="submitForm" :loading="loading">{{ $t('common.save') }}</el-button>
+          <el-button @click="resetForm">{{ $t('common.reset') }}</el-button>
         </el-form-item>
       </el-form>
     </el-card>
@@ -79,7 +79,7 @@ export default {
     const validatePassword = (rule, value, callback) => {
       if (value && this.userForm.password) {
         if (value !== this.userForm.password) {
-          callback(new Error('两次输入的密码不一致!'))
+          callback(new Error(this.$t('login.password') + ' ' + this.$t('common.failed')))
         } else {
           callback()
         }
@@ -99,7 +99,7 @@ export default {
       },
       rules: {
         nickname: [
-          { required: true, message: '请输入昵称', trigger: 'blur' }
+          { required: true, message: this.$t('common.pleaseInput') + this.$t('profile.nickname'), trigger: 'blur' }
         ],
         confirmPassword: [
           { validator: validatePassword, trigger: 'blur' }
@@ -130,11 +130,11 @@ export default {
       const isLt2M = file.size / 1024 / 1024 < 2
 
       if (!isImage) {
-        this.$message.error('上传头像图片只能是 JPG/PNG/GIF 格式!')
+        this.$message.error(this.$t('common.pleaseInput') + ' JPG/PNG/GIF')
         return
       }
       if (!isLt2M) {
-        this.$message.error('上传头像图片大小不能超过 2MB!')
+        this.$message.error('Image size cannot exceed 2MB!')
         return
       }
       this.getImageUrl(file.raw).then(url => {
@@ -153,12 +153,12 @@ export default {
     handleThemeChange(val) {
       this.userForm.theme = val
       this.applyTheme(val)
-      this.$message.success(this.userForm.language === 'zh' ? '主题已切换' : 'Theme changed')
+      this.$message.success(this.$t('profile.themeChanged'))
     },
     handleLanguageChange(val) {
       this.userForm.language = val
       this.applyLanguage(val)
-      this.$message.success(val === 'zh' ? '语言已切换' : 'Language changed')
+      this.$message.success(this.$t('profile.languageChanged'))
     },
     applyTheme(theme) {
       this.$store.commit('SET_THEME', theme)
@@ -173,6 +173,8 @@ export default {
     applyLanguage(language) {
       this.$store.commit('SET_LANGUAGE', language)
       localStorage.setItem('language', language)
+      this.$i18n.locale = language
+      this.$router.go(0)
     },
     submitForm() {
       this.$refs.userForm.validate((valid) => {
@@ -194,7 +196,7 @@ export default {
             method: 'post',
             data: updateData
           }).then(() => {
-            this.$message.success('修改成功')
+            this.$message.success(this.$t('profile.saveSuccess'))
             this.$store.commit('SET_USER', {
               ...this.$store.state.user,
               nickname: this.userForm.nickname,
