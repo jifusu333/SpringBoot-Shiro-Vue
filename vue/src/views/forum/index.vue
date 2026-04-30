@@ -75,7 +75,7 @@
       </div>
     </el-dialog>
 
-    <el-dialog title="帖子详情" :visible.sync="postDetailVisible" width="700px">
+    <el-dialog title="帖子详情" :visible.sync="postDetailVisible" width="750px">
       <div v-if="currentPost" class="post-detail">
         <div class="post-detail-header">
           <div class="post-user">
@@ -93,19 +93,31 @@
         <el-divider>回复</el-divider>
 
         <div class="reply-section">
+          <div class="reply-form-wrapper" v-if="replyToUser">
+            <el-alert
+              :title="'回复 @' + replyToUser.nickname"
+              type="info"
+              show-icon
+              :closable="false">
+              <el-button type="text" size="small" @click="cancelReplyTo">取消回复</el-button>
+            </el-alert>
+          </div>
+
           <el-form :model="replyForm" class="reply-form">
             <el-form-item>
               <el-input
                 type="textarea"
                 v-model="replyForm.content"
                 :rows="3"
-                placeholder="写下你的回复..."
+                :placeholder="replyToUser ? '回复 @' + replyToUser.nickname + '...' : '写下你的回复...'"
                 maxlength="500"
                 show-word-limit>
               </el-input>
             </el-form-item>
             <el-form-item>
-              <el-button type="primary" @click="submitReply">回复</el-button>
+              <el-button type="primary" @click="submitReply">
+                {{ replyToUser ? '回复' : '发表评论' }}
+              </el-button>
             </el-form-item>
           </el-form>
 
@@ -114,16 +126,24 @@
               <div class="reply-header">
                 <div class="reply-user">
                   <el-avatar :size="30" icon="el-icon-user-solid"></el-avatar>
-                  <span class="nickname">{{ reply.nickname }}</span>
-                  <span class="reply-time">{{ reply.createTime }}</span>
+                  <div class="reply-user-info">
+                    <span class="nickname">{{ reply.nickname }}</span>
+                    <span class="reply-to" v-if="reply.parentId && reply.parentNickname">
+                      回复 <span class="at-user">@{{ reply.parentNickname }}</span>
+                    </span>
+                    <span class="reply-time">{{ reply.createTime }}</span>
+                  </div>
                 </div>
                 <div class="reply-actions">
+                  <el-button type="text" size="small" @click="replyTo(reply)">
+                    <i class="el-icon-chat-dot-round"></i> 回复
+                  </el-button>
                   <el-button
                     v-if="isAdmin || currentUserId === reply.userId"
                     type="text"
                     size="small"
                     @click="handleDeleteReply(reply)">
-                    <i class="el-icon-delete"></i>
+                    <i class="el-icon-delete"></i> 删除
                   </el-button>
                 </div>
               </div>
@@ -182,7 +202,8 @@ export default {
       },
       replyForm: {
         content: ''
-      }
+      },
+      replyToUser: null
     }
   },
   created() {
@@ -270,6 +291,7 @@ export default {
       this.replyQuery.postId = post.id
       this.replyQuery.pageNum = 1
       this.replyForm.content = ''
+      this.replyToUser = null
       this.getReplyList()
       this.postDetailVisible = true
     },
@@ -293,6 +315,16 @@ export default {
       this.replyQuery.pageNum = val
       this.getReplyList()
     },
+    replyTo(reply) {
+      this.replyToUser = {
+        id: reply.id,
+        nickname: reply.nickname,
+        userId: reply.userId
+      }
+    },
+    cancelReplyTo() {
+      this.replyToUser = null
+    },
     submitReply() {
       if (!this.replyForm.content.trim()) {
         this.$message.warning('请输入回复内容')
@@ -304,6 +336,10 @@ export default {
         content: this.replyForm.content
       }
 
+      if (this.replyToUser) {
+        data.parentId = this.replyToUser.id
+      }
+
       this.api({
         url: '/forum/addReply',
         method: 'post',
@@ -311,6 +347,7 @@ export default {
       }).then(() => {
         this.$message.success('回复成功')
         this.replyForm.content = ''
+        this.replyToUser = null
         this.replyQuery.pageNum = 1
         this.getReplyList()
       })
@@ -481,6 +518,10 @@ export default {
   margin-top: 20px;
 }
 
+.reply-form-wrapper {
+  margin-bottom: 16px;
+}
+
 .reply-form {
   margin-bottom: 20px;
   padding: 16px;
@@ -493,19 +534,41 @@ export default {
   background: #fafafa;
   border-radius: 8px;
   margin-bottom: 12px;
+  border-left: 3px solid #e4e7ed;
 }
 
 .reply-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   margin-bottom: 8px;
 }
 
 .reply-user {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
+}
+
+.reply-user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.reply-to {
+  font-size: 12px;
+  color: #909399;
+}
+
+.at-user {
+  color: #667eea;
+  font-weight: 500;
+}
+
+.reply-actions {
+  display: flex;
+  gap: 4px;
 }
 
 .reply-content {
