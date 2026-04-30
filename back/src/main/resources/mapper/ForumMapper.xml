@@ -21,6 +21,7 @@
         <result column="nickname" property="nickname"/>
         <result column="content" property="content"/>
         <result column="parent_id" property="parentId"/>
+        <result column="parent_nickname" property="parentNickname"/>
         <result column="create_time" property="createTime"/>
         <result column="update_time" property="updateTime"/>
     </resultMap>
@@ -92,9 +93,11 @@
                r.nickname,
                r.content,
                r.parent_id,
+               pr.nickname as parent_nickname,
                date_format(r.create_time, '%Y.%m.%d %T') createTime,
                date_format(r.update_time, '%Y.%m.%d %T') updateTime
         FROM forum_reply r
+                 LEFT JOIN forum_reply pr ON r.parent_id = pr.id AND pr.delete_status = '1'
         WHERE r.delete_status = '1'
           AND r.post_id = #{postId}
         ORDER BY r.id ASC
