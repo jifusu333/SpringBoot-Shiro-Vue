@@ -75,6 +75,44 @@
       </div>
     </el-dialog>
 
+    <el-dialog title="举报回复" :visible.sync="reportDialogVisible" width="500px">
+      <el-form :model="reportForm" label-width="80px">
+        <el-form-item label="被举报用户">
+          <span>@{{ currentReportReply ? currentReportReply.nickname : '' }}</span>
+        </el-form-item>
+        <el-form-item label="被举报内容">
+          <el-input
+            type="textarea"
+            :value="currentReportReply ? currentReportReply.content : ''"
+            :rows="3"
+            readonly>
+          </el-input>
+        </el-form-item>
+        <el-form-item label="举报原因" required>
+          <el-radio-group v-model="reportForm.reportReason">
+            <el-radio label="垃圾广告">垃圾广告</el-radio>
+            <el-radio label="违法违规">违法违规</el-radio>
+            <el-radio label="人身攻击">人身攻击</el-radio>
+            <el-radio label="其他">其他</el-radio>
+          </el-radio-group>
+        </el-form-item>
+        <el-form-item label="详细说明" v-if="reportForm.reportReason === '其他'">
+          <el-input
+            type="textarea"
+            v-model="reportForm.otherReason"
+            :rows="3"
+            placeholder="请详细说明举报原因"
+            maxlength="200"
+            show-word-limit>
+          </el-input>
+        </el-form-item>
+      </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button @click="reportDialogVisible = false">取 消</el-button>
+        <el-button type="primary" @click="submitReport" :loading="reportLoading">提 交</el-button>
+      </div>
+    </el-dialog>
+
     <el-dialog title="帖子详情" :visible.sync="postDetailVisible" width="750px">
       <div v-if="currentPost" class="post-detail">
         <div class="post-detail-header">
@@ -137,6 +175,14 @@
                 <div class="reply-actions">
                   <el-button type="text" size="small" @click="replyTo(reply)">
                     <i class="el-icon-chat-dot-round"></i> 回复
+                  </el-button>
+                  <el-button
+                    v-if="!isAdmin && currentUserId !== reply.userId"
+                    type="text"
+                    size="small"
+                    class="report-btn"
+                    @click="showReportDialog(reply)">
+                    <i class="el-icon-warning"></i> 举报
                   </el-button>
                   <el-button
                     v-if="isAdmin || currentUserId === reply.userId"
@@ -203,7 +249,14 @@ export default {
       replyForm: {
         content: ''
       },
-      replyToUser: null
+      replyToUser: null,
+      reportDialogVisible: false,
+      currentReportReply: null,
+      reportForm: {
+        reportReason: '',
+        otherReason: ''
+      },
+      reportLoading: false
     }
   },
   created() {
@@ -386,6 +439,40 @@ export default {
           this.getReplyList()
         })
       }).catch(() => {})
+    },
+    showReportDialog(reply) {
+      this.currentReportReply = reply
+      this.reportForm = {
+        reportReason: '',
+        otherReason: ''
+      }
+      this.reportDialogVisible = true
+    },
+    submitReport() {
+      if (!this.reportForm.reportReason) {
+        this.$message.warning('请选择举报原因')
+        return
+      }
+      let reportReason = this.reportForm.reportReason
+      if (reportReason === '其他' && this.reportForm.otherReason) {
+        reportReason = this.reportForm.otherReason
+      }
+      this.reportLoading = true
+      this.api({
+        url: '/report/submit',
+        method: 'post',
+        data: {
+          targetType: 2,
+          targetId: this.currentReportReply.id,
+          reportReason: reportReason
+        }
+      }).then(() => {
+        this.reportLoading = false
+        this.$message.success('举报提交成功，管理员会尽快处理')
+        this.reportDialogVisible = false
+      }).catch(() => {
+        this.reportLoading = false
+      })
     }
   }
 }
@@ -569,6 +656,10 @@ export default {
 .reply-actions {
   display: flex;
   gap: 4px;
+}
+
+.report-btn {
+  color: #e6a23c;
 }
 
 .reply-content {

@@ -5,6 +5,7 @@ import com.heeexy.example.dao.ForumDao;
 import com.heeexy.example.dto.session.SessionUserInfo;
 import com.heeexy.example.util.CommonUtil;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -45,6 +46,19 @@ public class ForumService {
         CommonUtil.fillPageParam(jsonObject);
         int count = forumDao.countPosts(jsonObject);
         List<JSONObject> list = forumDao.listPosts(jsonObject);
+        return CommonUtil.successPage(jsonObject, list, count);
+    }
+
+    /**
+     * 查询回收站帖子列表
+     */
+    public JSONObject listTrashPosts(JSONObject jsonObject) {
+        if (!isAdmin()) {
+            return CommonUtil.errorJson(com.heeexy.example.util.constants.ErrorEnum.E_502);
+        }
+        CommonUtil.fillPageParam(jsonObject);
+        int count = forumDao.countTrashPosts(jsonObject);
+        List<JSONObject> list = forumDao.listTrashPosts(jsonObject);
         return CommonUtil.successPage(jsonObject, list, count);
     }
 
@@ -90,16 +104,55 @@ public class ForumService {
     }
 
     /**
-     * 删除帖子（仅管理员）
+     * 删除帖子（移入回收站，仅管理员）
      */
     @Transactional(rollbackFor = Exception.class)
     public JSONObject deletePost(JSONObject jsonObject) {
         if (!isAdmin()) {
             return CommonUtil.errorJson(com.heeexy.example.util.constants.ErrorEnum.E_502);
         }
-        forumDao.deletePost(jsonObject);
+        int postId = jsonObject.getIntValue("id");
+        forumDao.moveToTrash(postId);
         forumDao.deleteRepliesByPostId(jsonObject);
         return CommonUtil.successJson();
+    }
+
+    /**
+     * 恢复帖子（从回收站恢复，仅管理员）
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public JSONObject restorePost(JSONObject jsonObject) {
+        if (!isAdmin()) {
+            return CommonUtil.errorJson(com.heeexy.example.util.constants.ErrorEnum.E_502);
+        }
+        int postId = jsonObject.getIntValue("id");
+        forumDao.restoreFromTrash(postId);
+        return CommonUtil.successJson();
+    }
+
+    /**
+     * 永久删除帖子（仅管理员）
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public JSONObject permanentDeletePost(JSONObject jsonObject) {
+        if (!isAdmin()) {
+            return CommonUtil.errorJson(com.heeexy.example.util.constants.ErrorEnum.E_502);
+        }
+        int postId = jsonObject.getIntValue("id");
+        forumDao.permanentDeletePost(postId);
+        return CommonUtil.successJson();
+    }
+
+    /**
+     * 定时任务：每天凌晨清理过期的回收站帖子（超过7天）
+     */
+    @Scheduled(cron = "0 0 0 * * ?")
+    @Transactional(rollbackFor = Exception.class)
+    public void cleanExpiredTrashPosts() {
+        int deletedCount = forumDao.cleanExpiredTrashPosts();
+        if (deletedCount > 0) {
+            System.out.println("已清理 " + deletedCount + " 个过期的回收站帖子");
+        }
     }
 
     /**

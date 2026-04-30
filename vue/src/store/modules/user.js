@@ -8,6 +8,8 @@ const user = {
     nickname: "",
     userId: "",
     avatar: "",
+    theme: "light",
+    language: "zh",
     roleIds: [],
     menus: [],
     permissions: [],
@@ -17,6 +19,8 @@ const user = {
       state.nickname = userInfo.nickname;
       state.userId = userInfo.userId;
       state.avatar = userInfo.avatar || "";
+      state.theme = userInfo.theme || "light";
+      state.language = userInfo.language || "zh";
       state.roleIds = userInfo.roleIds;
       state.menus = userInfo.menuList;
       state.permissions = userInfo.permissionList;
@@ -25,9 +29,17 @@ const user = {
       state.nickname = "";
       state.userId = "";
       state.avatar = "";
+      state.theme = "light";
+      state.language = "zh";
       state.roleIds = [];
       state.menus = [];
       state.permissions = [];
+    },
+    SET_THEME: (state, theme) => {
+      state.theme = theme;
+    },
+    SET_LANGUAGE: (state, language) => {
+      state.language = language;
     }
   },
   actions: {

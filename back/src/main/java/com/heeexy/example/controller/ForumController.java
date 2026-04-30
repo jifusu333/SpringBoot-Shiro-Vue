@@ -27,6 +27,14 @@ public class ForumController {
     }
 
     /**
+     * 查询回收站帖子列表（仅管理员）
+     */
+    @GetMapping("/listTrashPosts")
+    public JSONObject listTrashPosts(HttpServletRequest request) {
+        return forumService.listTrashPosts(CommonUtil.request2Json(request));
+    }
+
+    /**
      * 查询帖子详情
      */
     @GetMapping("/getPost")
@@ -53,12 +61,30 @@ public class ForumController {
     }
 
     /**
-     * 删除帖子（仅管理员）
+     * 删除帖子（移入回收站，仅管理员）
      */
     @PostMapping("/deletePost")
     public JSONObject deletePost(@RequestBody JSONObject requestJson) {
         CommonUtil.hasAllRequired(requestJson, "id");
         return forumService.deletePost(requestJson);
+    }
+
+    /**
+     * 恢复帖子（从回收站恢复，仅管理员）
+     */
+    @PostMapping("/restorePost")
+    public JSONObject restorePost(@RequestBody JSONObject requestJson) {
+        CommonUtil.hasAllRequired(requestJson, "id");
+        return forumService.restorePost(requestJson);
+    }
+
+    /**
+     * 永久删除帖子（仅管理员）
+     */
+    @PostMapping("/permanentDeletePost")
+    public JSONObject permanentDeletePost(@RequestBody JSONObject requestJson) {
+        CommonUtil.hasAllRequired(requestJson, "id");
+        return forumService.permanentDeletePost(requestJson);
     }
 
     /**

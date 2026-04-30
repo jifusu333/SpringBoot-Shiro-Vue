@@ -1,6 +1,7 @@
 package com.heeexy.example.dao;
 
 import com.alibaba.fastjson.JSONObject;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -20,6 +21,16 @@ public interface ForumDao {
     List<JSONObject> listPosts(JSONObject jsonObject);
 
     /**
+     * 统计回收站帖子总数
+     */
+    int countTrashPosts(JSONObject jsonObject);
+
+    /**
+     * 回收站帖子列表
+     */
+    List<JSONObject> listTrashPosts(JSONObject jsonObject);
+
+    /**
      * 根据ID获取帖子
      */
     JSONObject getPostById(int id);
@@ -30,9 +41,24 @@ public interface ForumDao {
     int addPost(JSONObject jsonObject);
 
     /**
-     * 删除帖子（逻辑删除）
+     * 删除帖子（移入回收站）
      */
-    int deletePost(JSONObject jsonObject);
+    int moveToTrash(@Param("id") int id);
+
+    /**
+     * 恢复帖子（从回收站恢复）
+     */
+    int restoreFromTrash(@Param("id") int id);
+
+    /**
+     * 永久删除帖子
+     */
+    int permanentDeletePost(@Param("id") int id);
+
+    /**
+     * 清理过期的回收站帖子（超过7天）
+     */
+    int cleanExpiredTrashPosts();
 
     /**
      * 统计回复总数

@@ -113,6 +113,8 @@
                u.username,
                u.nickname,
                u.avatar,
+               u.theme,
+               u.language,
                ur.role_id        roleId,
                p.menu_code       menuCode,
                p.permission_code permissionCode
@@ -143,6 +145,12 @@
         </if>
         <if test="password != null and password != ''">
             , password = #{password}
+        </if>
+        <if test="theme != null and theme != ''">
+            , theme = #{theme}
+        </if>
+        <if test="language != null and language != ''">
+            , language = #{language}
         </if>
         WHERE id = #{userId}
     </update>

@@ -14,9 +14,11 @@ router.beforeEach((to, from, next) => {
     } else if (!store.getters.userId) {
       //已经登录但是store内没有userId,说明可能是重新刷新的页面,因此重新获取用户信息
       store.dispatch('GetInfo').then(() => {
+        applyUserTheme()
         next({...to})
       })
     } else {
+      applyUserTheme()
       next()
     }
   } else if (whiteList.indexOf(to.path) !== -1) {
@@ -32,3 +34,13 @@ router.beforeEach((to, from, next) => {
 router.afterEach(() => {
   NProgress.done() // 结束Progress
 })
+
+function applyUserTheme() {
+  const theme = store.getters.theme || localStorage.getItem('theme') || 'light'
+  const body = document.body
+  if (theme === 'dark') {
+    body.classList.add('dark-theme')
+  } else {
+    body.classList.remove('dark-theme')
+  }
+}

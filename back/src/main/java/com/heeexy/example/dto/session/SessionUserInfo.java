@@ -14,6 +14,8 @@ public class SessionUserInfo {
     private String username;
     private String nickname;
     private String avatar;
+    private String theme;
+    private String language;
     private List<Integer> roleIds;
     private Set<String> menuList;
     private Set<String> permissionList;

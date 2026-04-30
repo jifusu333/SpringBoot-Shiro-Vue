@@ -30,11 +30,26 @@ public class MailService {
     private JavaMailSender mailSender;
 
     /**
-     * 获取邮件列表
+     * 获取当前用户ID
      */
-    public JSONObject listMails(JSONObject jsonObject) {
+    private int getCurrentUserId() {
         SessionUserInfo userInfo = tokenService.getUserInfo();
-        jsonObject.put("userId", userInfo.getUserId());
+        return userInfo.getUserId();
+    }
+
+    /**
+     * 获取当前用户昵称
+     */
+    private String getCurrentUserNickname() {
+        SessionUserInfo userInfo = tokenService.getUserInfo();
+        return userInfo.getNickname();
+    }
+
+    /**
+     * 获取收件箱邮件列表
+     */
+    public JSONObject listInboxMails(JSONObject jsonObject) {
+        jsonObject.put("userId", getCurrentUserId());
         CommonUtil.fillPageParam(jsonObject);
         int count = mailDao.countMails(jsonObject);
         List<JSONObject> list = mailDao.listMails(jsonObject);
@@ -42,11 +57,21 @@ public class MailService {
     }
 
     /**
+     * 获取发件箱邮件列表
+     */
+    public JSONObject listSentMails(JSONObject jsonObject) {
+        jsonObject.put("userId", getCurrentUserId());
+        CommonUtil.fillPageParam(jsonObject);
+        int count = mailDao.countSentMails(jsonObject);
+        List<JSONObject> list = mailDao.listSentMails(jsonObject);
+        return CommonUtil.successPage(jsonObject, list, count);
+    }
+
+    /**
      * 获取未读邮件数量
      */
     public JSONObject getUnreadCount() {
-        SessionUserInfo userInfo = tokenService.getUserInfo();
-        int count = mailDao.countUnreadMails(userInfo.getUserId());
+        int count = mailDao.countUnreadMails(getCurrentUserId());
         JSONObject result = new JSONObject();
         result.put("unreadCount", count);
         return CommonUtil.successJson(result);
@@ -66,8 +91,7 @@ public class MailService {
      */
     @Transactional(rollbackFor = Exception.class)
     public JSONObject markAllAsRead() {
-        SessionUserInfo userInfo = tokenService.getUserInfo();
-        mailDao.markAllAsRead(userInfo.getUserId());
+        mailDao.markAllAsRead(getCurrentUserId());
         return CommonUtil.successJson();
     }
 
@@ -88,6 +112,71 @@ public class MailService {
     @Transactional(rollbackFor = Exception.class)
     public JSONObject deleteMail(int id) {
         mailDao.deleteMail(id);
+        return CommonUtil.successJson();
+    }
+
+    /**
+     * 获取用户列表（用于选择收件人）
+     */
+    public JSONObject listUsersForSelect() {
+        List<JSONObject> users = mailDao.listUsersForSelect(getCurrentUserId());
+        return CommonUtil.successJson(users);
+    }
+
+    /**
+     * 发送邮件给其他用户
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public JSONObject sendMail(JSONObject jsonObject) {
+        CommonUtil.hasAllRequired(jsonObject, "toUserId,title,content");
+
+        int toUserId = jsonObject.getIntValue("toUserId");
+        String title = jsonObject.getString("title");
+        String content = jsonObject.getString("content");
+
+        if (toUserId == getCurrentUserId()) {
+            return CommonUtil.errorJson(com.heeexy.example.util.constants.ErrorEnum.E_90003, "不能给自己发送邮件");
+        }
+
+        JSONObject mail = new JSONObject();
+        mail.put("fromUserId", getCurrentUserId());
+        mail.put("toUserId", toUserId);
+        mail.put("title", title);
+        mail.put("content", content);
+        mail.put("mailType", 3);
+        mailDao.addMail(mail);
+
+        return CommonUtil.successJson();
+    }
+
+    /**
+     * 回复邮件
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public JSONObject replyMail(JSONObject jsonObject) {
+        CommonUtil.hasAllRequired(jsonObject, "originalMailId,content");
+
+        int originalMailId = jsonObject.getIntValue("originalMailId");
+        String content = jsonObject.getString("content");
+
+        JSONObject originalMail = mailDao.getMailById(originalMailId);
+        if (originalMail == null) {
+            return CommonUtil.errorJson(com.heeexy.example.util.constants.ErrorEnum.E_90003, "原邮件不存在");
+        }
+
+        Integer fromUserId = originalMail.getInteger("fromUserId");
+        if (fromUserId == null) {
+            return CommonUtil.errorJson(com.heeexy.example.util.constants.ErrorEnum.E_90003, "该邮件是系统邮件，无法回复");
+        }
+
+        JSONObject mail = new JSONObject();
+        mail.put("fromUserId", getCurrentUserId());
+        mail.put("toUserId", fromUserId);
+        mail.put("title", "回复: " + originalMail.getString("title"));
+        mail.put("content", content);
+        mail.put("mailType", 3);
+        mailDao.addMail(mail);
+
         return CommonUtil.successJson();
     }
 

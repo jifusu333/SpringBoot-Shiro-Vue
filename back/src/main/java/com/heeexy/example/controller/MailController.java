@@ -19,11 +19,45 @@ public class MailController {
     private MailService mailService;
 
     /**
-     * 获取邮件列表
+     * 获取收件箱邮件列表
      */
-    @GetMapping("/list")
-    public JSONObject listMails(HttpServletRequest request) {
-        return mailService.listMails(CommonUtil.request2Json(request));
+    @GetMapping("/listInbox")
+    public JSONObject listInboxMails(HttpServletRequest request) {
+        return mailService.listInboxMails(CommonUtil.request2Json(request));
+    }
+
+    /**
+     * 获取发件箱邮件列表
+     */
+    @GetMapping("/listSent")
+    public JSONObject listSentMails(HttpServletRequest request) {
+        return mailService.listSentMails(CommonUtil.request2Json(request));
+    }
+
+    /**
+     * 获取用户列表（用于选择收件人）
+     */
+    @GetMapping("/users")
+    public JSONObject listUsersForSelect() {
+        return mailService.listUsersForSelect();
+    }
+
+    /**
+     * 发送邮件
+     */
+    @PostMapping("/send")
+    public JSONObject sendMail(@RequestBody JSONObject requestJson) {
+        CommonUtil.hasAllRequired(requestJson, "toUserId,title,content");
+        return mailService.sendMail(requestJson);
+    }
+
+    /**
+     * 回复邮件
+     */
+    @PostMapping("/reply")
+    public JSONObject replyMail(@RequestBody JSONObject requestJson) {
+        CommonUtil.hasAllRequired(requestJson, "originalMailId,content");
+        return mailService.replyMail(requestJson);
     }
 
     /**
