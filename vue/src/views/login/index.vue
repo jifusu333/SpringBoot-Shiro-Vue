@@ -3,7 +3,7 @@
     <el-form autoComplete="on" :model="loginForm" :rules="loginRules" ref="loginForm" label-position="left"
              label-width="0px"
              class="card-box login-form">
-      <h3 class="title">后台管理系统</h3>
+      <h3 class="title">{{ $t('login.title') }}</h3>
 
       <el-alert
         v-if="loginError && errorMessage"
@@ -12,14 +12,6 @@
         :closable="false"
         show-icon
         class="error-alert">
-      </el-alert>
-
-      <el-alert
-        v-if="!isRegister"
-        title="提示：每个用户只有3次密码输入错误机会，错误3次后账号将被锁定5分钟"
-        type="info"
-        :closable="false"
-        class="info-alert">
       </el-alert>
 
       <el-form-item v-if="!isRegister">
@@ -32,48 +24,48 @@
         <span class="svg-container svg-container_login">
           <svg-icon icon-class="user"/>
         </span>
-        <el-input v-model="loginForm.username" autoComplete="on" :placeholder="isRegister ? '请输入用户名' : '用户名'"/>
+        <el-input v-model="loginForm.username" autoComplete="on" :placeholder="$t('login.username')"/>
       </el-form-item>
       <el-form-item prop="password">
         <span class="svg-container">
           <svg-icon icon-class="password"></svg-icon>
         </span>
         <el-input type="password" @keyup.enter.native="handleSubmit" v-model="loginForm.password"
-                  autoComplete="on" :placeholder="isRegister ? '请输入密码' : '密码'"></el-input>
+                  autoComplete="on" :placeholder="$t('login.password')"></el-input>
       </el-form-item>
       <el-form-item v-if="isRegister" prop="confirmPassword">
         <span class="svg-container">
           <svg-icon icon-class="password"></svg-icon>
         </span>
         <el-input type="password" v-model="loginForm.confirmPassword"
-                  autoComplete="on" placeholder="请确认密码"></el-input>
+                  autoComplete="on" :placeholder="$t('register.confirmPassword')"></el-input>
       </el-form-item>
       <el-form-item v-if="isRegister" prop="nickname">
         <span class="svg-container svg-container_login">
           <svg-icon icon-class="user"/>
         </span>
-        <el-input v-model="loginForm.nickname" autoComplete="on" placeholder="请输入昵称"/>
+        <el-input v-model="loginForm.nickname" autoComplete="on" :placeholder="$t('register.nickname')"/>
       </el-form-item>
       <el-form-item v-if="isRegister">
         <el-radio-group v-model="loginForm.roleType">
-          <el-radio label="admin">注册管理员</el-radio>
-          <el-radio label="user">注册普通用户</el-radio>
+          <el-radio label="admin">{{ $t('register.admin') }}</el-radio>
+          <el-radio label="user">{{ $t('register.user') }}</el-radio>
         </el-radio-group>
       </el-form-item>
       <el-form-item v-if="isRegister && loginForm.roleType === 'admin'" prop="inviteCode">
         <span class="svg-container svg-container_login">
           <svg-icon icon-class="password"/>
         </span>
-        <el-input v-model="loginForm.inviteCode" autoComplete="on" placeholder="请输入管理员邀请码"/>
+        <el-input v-model="loginForm.inviteCode" autoComplete="on" :placeholder="$t('register.inviteCode')"/>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" style="width:100%;" :loading="loading" @click.native.prevent="handleSubmit">
-          {{ isRegister ? '注册' : '登录' }}
+          {{ isRegister ? $t('register.register') : $t('login.login') }}
         </el-button>
       </el-form-item>
       <el-form-item>
         <el-button type="text" style="width:100%;" @click.native.prevent="toggleForm">
-          {{ isRegister ? '已有账号？去登录' : '没有账号？去注册' }}
+          {{ isRegister ? $t('register.backToLogin') : $t('login.register') }}
         </el-button>
       </el-form-item>
     </el-form>
@@ -98,8 +90,8 @@ export default {
         inviteCode: ''
       },
       loginRules: {
-        username: [{required: true, trigger: 'blur', message: "请输入用户名"}],
-        password: [{required: true, trigger: 'blur', message: "请输入密码"}]
+        username: [{required: true, trigger: 'blur', message: this.$i18n.t('common.pleaseInput') + this.$i18n.t('login.username')}],
+        password: [{required: true, trigger: 'blur', message: this.$i18n.t('common.pleaseInput') + this.$i18n.t('login.password')}]
       },
       loading: false
     }
@@ -129,15 +121,15 @@ export default {
     },
     validateRegister() {
       if (this.loginForm.password !== this.loginForm.confirmPassword) {
-        this.$message.warning('两次输入的密码不一致');
+        this.$message.warning(this.$t('common.failed'));
         return false;
       }
       if (this.loginForm.nickname.trim().length === 0) {
-        this.$message.warning('请输入昵称');
+        this.$message.warning(this.$t('common.pleaseInput') + this.$t('register.nickname'));
         return false;
       }
       if (this.loginForm.roleType === 'admin' && this.loginForm.inviteCode.trim().length === 0) {
-        this.$message.warning('请输入管理员邀请码');
+        this.$message.warning(this.$t('common.pleaseInput') + this.$t('register.inviteCode'));
         return false;
       }
       return true;
@@ -160,7 +152,7 @@ export default {
           }).catch(err => {
             this.loading = false
             if (err && err.response && err.response.data) {
-              this.errorMessage = err.response.data.msg || '登录失败'
+              this.errorMessage = err.response.data.msg || this.$t('common.failed')
               const code = err.response.data.code
               if (code === '30001' || code === '30002' || code === '30003' || code === '30004') {
                 this.errorType = 'warning'
@@ -168,7 +160,7 @@ export default {
                 this.errorType = 'error'
               }
             } else {
-              this.errorMessage = '登录失败，请检查用户名和密码'
+              this.errorMessage = this.$t('common.failed')
               this.errorType = 'error'
             }
             this.loginError = true
@@ -194,7 +186,7 @@ export default {
             method: "post",
             data: registerData
           }).then(() => {
-            this.$message.success('注册成功，请登录');
+            this.$message.success(this.$t('common.success'));
             this.loading = false;
             this.toggleForm();
           }).catch(() => {
